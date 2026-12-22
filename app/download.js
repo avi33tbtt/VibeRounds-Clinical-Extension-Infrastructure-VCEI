@@ -7,6 +7,7 @@ import { get, h, onScreen } from './store.js';
 export async function draftPackage() {
   const context = get('context'), questionnaire = get('questionnaire');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
+  if (get('conflicts')) throw new Error('Choose between the conflicting targets on the Combine screen first.');
   const options = fromContext(context);
   return buildPackage({ id: options.key, questionnaire, rules: get('rules') ?? [], options });
 }
