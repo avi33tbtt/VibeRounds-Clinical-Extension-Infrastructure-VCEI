@@ -1,9 +1,10 @@
 import './settings.js';
+import './context.js';
 // Hash-routed shell. A screen is [id, title, text, render?].
 const screens = [
   ['settings', 'Settings', 'Connect your AI model.'],
   ['data', 'Data (optional)', 'Importing data is not built yet (P2).'],
-  ['context', 'Context', 'Choosing a clinical context is not built yet (P1.4).'],
+  ['context', 'Context', 'Draft, edit and confirm the clinical context.'],
   ['map', 'Map', 'The map of forms and analytics is not built yet (P1.5).'],
   ['form', 'Form builder', 'The form builder is not built yet (P2).'],
   ['rules', 'Rules', 'Rules are not built yet (P3).'],

@@ -10,7 +10,7 @@ nav a { display: block; padding: .4rem 1.25rem; color: inherit; text-decoration:
 nav a[aria-current] { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
 main { grid-area: main; padding: 1.5rem; max-width: 40rem; min-width: 0; }
 label { display: block; margin: 1rem 0 .25rem; }
-input:not([type=checkbox]) { width: 100%; font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
+textarea, select, input:not([type=checkbox]) { width: 100%; font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
 button { font: inherit; margin: 1rem .5rem 0 0; padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 40rem) { body { grid-template: "head" auto "nav" auto "main" 1fr / 100%; }
