@@ -1,14 +1,14 @@
 # Status
 
 **Current phase:** P2  
-**Next task:** P2.3  
+**Next task:** P2.4  
 **Blocked:** none
 
 | Phase | Title | Done |
 |---|---|---|
 | [P0](P0.md) | Skeleton, schemas, one hand-made DM2 package | 6/6 |
 | [P1](P1.md) | Settings, LLM, context card, map | 5/5 |
-| [P2](P2.md) | Form builder, terminology checks, data import | 2/8 |
+| [P2](P2.md) | Form builder, terminology checks, data import | 3/8 |
 | [P3](P3.md) | Rules, charting, test patients, dry run | 0/6 |
 | [P4](P4.md) | Case and cohort export, download | 0/4 |
 | [P5](P5.md) | Publish by pull request | 0/4 |
