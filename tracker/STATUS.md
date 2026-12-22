@@ -2,7 +2,7 @@
 
 **Current phase:** P1  
 **Next task:** P1.3  
-**Blocked:** P0.1 (CI not run), P1.2 (real test call)
+**Blocked:** P1.2 (real test call)
 
 | Phase | Title | Done |
 |---|---|---|
