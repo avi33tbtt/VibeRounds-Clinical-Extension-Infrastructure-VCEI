@@ -1,6 +1,8 @@
 # VCEI Plan: index
 
-**Plan only, nothing built yet. Prototype, synthetic data only, not for clinical use.**
+**Prototype, synthetic data only, not for clinical use.** Nothing has been clinically reviewed.
+
+The Studio is built (`app/`, run with `npm start`; tests with `npm test`). Phases P0 to P7 are done. The Form Engine (P8) and CIP (P9) are not started. Current state: [tracker/STATUS.md](tracker/STATUS.md).
 
 Open only the file you need. To do tasks, start with [AGENT.md](AGENT.md).
 

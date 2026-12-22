@@ -5,7 +5,7 @@
 Seen in the current repos:
 
 - Marketplace format is `vibe-market-fhir/1`: `fhir/manifest.json` holds sha256 and size for every file, and `scripts/check.js` rejects unlisted files. `catalog.json` is the browsable list; `index.json` must stay.
-- Apps install case pathways and profiles, and cohort modules and rule packs. **Neither installs forms.**
+- Apps install case pathways and profiles, and cohort modules and rule packs. Both can also install, view and download form packages; **neither fills them in or runs their rules** (that is the Form Engine, P8).
 - A new disease using existing analytic types is content only. **A new analytic type needs an app change.**
 
 So:

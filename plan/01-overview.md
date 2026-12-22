@@ -10,7 +10,7 @@ A **Clinical Intelligence Studio**. The user gives a clinical context. An LLM pr
 
 | Project | Repo | State | Job |
 |---|---|---|---|
-| Studio (VCEI) | this repo | to build | Context exploration, LLM authoring, forms and modules, download and publish |
+| Studio (VCEI) | this repo | built (P0 to P7) | Context exploration, LLM authoring, forms and modules, download and publish |
 | Form Engine | new repo (name to decide) | to build | Open source add-on: any FHIR SDC package works in an EMR/PHR, for old and new patients |
 | CIP | new repo | to build, later | Chat apps to EMR/PHR, conversational data entry |
 | Case Analytics | [VibeRounds-Case-Based-Clinical-Analytics-App](https://github.com/avi33tbtt/VibeRounds-Case-Based-Clinical-Analytics-App) | exists | Individual patient intelligence |
