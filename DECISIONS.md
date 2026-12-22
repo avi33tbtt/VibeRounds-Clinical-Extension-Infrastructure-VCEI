@@ -34,3 +34,13 @@ Defaults are **proposed**, not accepted, until the owner confirms. Record accept
 ## Proposed: publisher signing (P5.4, 2026-12-23, owner to confirm)
 
 Detached ECDSA P-256 signature over each package's `manifest.json`; trusted public keys ship with the apps, not with the Marketplace. Details: [plan/10-signing.md](plan/10-signing.md). Not built; needed before third parties publish.
+
+## Proposed: interaction data source (P6.4, checked 2026-12-23, owner to confirm)
+
+**openFDA drug label**, `drug_interactions` section ([API](https://open.fda.gov/apis/drug/label/)). Licence: [CC0 public domain unless otherwise noted](https://open.fda.gov/license).
+
+- It is free text for one drug at a time, not coded pairs, and has no severity grade. Show the label text with its source; do not compute severity.
+- US labels: they may differ from Indian products. openFDA says not to rely on it for care decisions.
+- [RxNav interaction API](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-Interaction.findDrugInteractions.html): discontinued January 2024.
+- DDInter 2.0: structured pairs, but reported as CC BY-NC-SA 4.0, non-commercial (per a [third-party project](https://github.com/shubhamjoshipromail-svg/localddi); not checked at DDInter itself).
+- Not yet wired in: it needs `api.fda.gov` in the content security policy and a live browser check.
