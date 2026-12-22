@@ -1,3 +1,5 @@
+import { openPullRequest, MARKETPLACE } from './github-pr.js';
+import { draftPackage } from './download.js';
 import { codesIn, blockers, verify, keyOf } from './terminology.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
@@ -19,4 +21,23 @@ onScreen('publish', main => {
   });
   main.append(go, status, out, h('p', { textContent: 'Publishing is blocked until every code is verified. A download is always a draft.' }));
   draw();
+
+  // The token stays in this input only. It is never stored.
+  const repo = h('input', { id: 'repo', value: MARKETPLACE });
+  const token = h('input', { id: 'token', type: 'password', autocomplete: 'off' });
+  const open = h('button', { textContent: 'Open pull request' });
+  const said = h('p', { role: 'status' }), link = h('p');
+  open.onclick = () => busy(open, said, async () => {
+    link.replaceChildren();
+    const codes = codesIn(get('context'), specs());
+    if (!codes.length || blockers(codes, get('codes')).length) throw new Error('Verify every code first.');
+    const { manifest, files } = await draftPackage();
+    const pr = await openPullRequest({ token: token.value, repo: repo.value.trim(), manifest, files });
+    token.value = '';
+    link.append(h('a', { href: pr.url, textContent: `Pull request #${pr.number}`, target: '_blank', rel: 'noopener noreferrer' }));
+  });
+  main.append(h('h3', { textContent: 'Publish as a pull request' }),
+    h('label', { htmlFor: 'repo', textContent: 'Marketplace repository' }), repo,
+    h('label', { htmlFor: 'token', textContent: 'Your fine-grained GitHub token (Contents and Pull requests: write)' }), token,
+    open, said, link);
 });

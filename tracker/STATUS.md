@@ -1,8 +1,8 @@
 # Status
 
 **Current phase:** P5  
-**Next task:** P5.3  
-**Blocked:** none
+**Next task:** P5.4  
+**Blocked:** P5.3 (token needs Pull requests: write)
 
 | Phase | Title | Done |
 |---|---|---|
