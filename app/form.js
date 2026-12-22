@@ -1,5 +1,6 @@
 import { askJson } from './llm.js';
 import { load } from './settings.js';
+import { KINDS, codings, codingPrompt, applyKind, withDefaults } from './codings.js';
 import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
@@ -52,9 +53,12 @@ onScreen('form', main => {
       const chartSelect = h('select', {}, h('option', { value: 'none', textContent: 'none' }), h('option', { value: 'trend', textContent: 'trend' }));
       chartSelect.value = x.chart ?? 'none';
       chartSelect.onchange = () => { x.chart = chartSelect.value; save(); };
+      const kind = h('select', {}, ...Object.entries(KINDS).map(([value, textContent]) => h('option', { value, textContent })));
+      kind.value = x.kind ?? 'other';
+      kind.onchange = () => { applyKind(x, kind.value); save(); draw(spec); };
       const question = field('Question', x, 'text');
       question.querySelector('input').setAttribute('aria-label', 'Question');
-      return h('fieldset', {}, question, h('label', {}, 'Type', type),
+      return h('fieldset', {}, question, h('label', {}, 'Type', type), h('label', {}, 'Kind', kind),
         ...(x.type === 'decimal' || x.type === 'integer' ? [field('Unit (UCUM)', x, 'unit'), h('label', {}, 'Chart', chartSelect)] : []),
         ...(x.type === 'choice' ? [choices] : []),
         field('Code system', x, 'system'), field('Code', x, 'code'),
@@ -66,11 +70,11 @@ onScreen('form', main => {
       h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
       h('h3', { textContent: 'Items' }), check, field('Form title', spec, 'title'),
       ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
-        button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string' }))]));
+        button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string', kind: 'other', system: codings().other }))]));
   }
   const generate = () => busy(go, status, async () => {
-    const spec = await askJson(load(), `Form "${selected.name}" (${selected.audience === 'emr' ? 'for clinicians in an EMR' : 'for the patient at home'}). Purpose: ${selected.reason}. Context: ${JSON.stringify(context)}. At most 20 items. Units in UCUM. LOINC or SNOMED CT codes only where confident.`, FORM);
-    draw(withIds(spec));
+    const spec = await askJson(load(), `Form "${selected.name}" (${selected.audience === 'emr' ? 'for clinicians in an EMR' : 'for the patient at home'}). Purpose: ${selected.reason}. Context: ${JSON.stringify(context)}. At most 20 items. Units in UCUM. ${codingPrompt()} Codes only where confident.`, FORM);
+    draw(withIds(withDefaults(spec)));
   });
   go.onclick = generate;
   main.append(h('p', { textContent: `${selected.name} (${selected.audience.toUpperCase()})` }), go, status, out);

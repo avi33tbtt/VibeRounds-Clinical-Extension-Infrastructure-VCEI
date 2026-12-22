@@ -1,6 +1,7 @@
 // Edits alert rules. They stay in this tab; no patient data is involved.
 import { LEVELS, OPERATORS, evidenceLabel, toPlanDefinition } from './rules.js';
 import { DM2_RULES } from './dm2-rules.js';
+import { codings, SYSTEMS } from './codings.js';
 import { get, set, h, onScreen } from './store.js';
 
 export const getRules = () => get('rules') ?? [];
@@ -15,7 +16,7 @@ onScreen('rules', main => {
   const demo = h('button', { textContent: 'Add DM2 demo rules' });
   demo.onclick = () => { const rules = getRules(); save([...rules, ...DM2_RULES.filter(d => !rules.some(r => r.id === d.id))]); };
   const add = h('button', { textContent: 'Add rule' });
-  add.onclick = () => save([...getRules(), { id: `rule-${Date.now()}`, title: 'New rule', code: { system: 'http://loinc.org', code: '4548-4' }, unit: '%', op: '>', value: 0, level: 'info', message: 'Describe the alert.' }]);
+  add.onclick = () => save([...getRules(), { id: `rule-${Date.now()}`, title: 'New rule', code: { system: codings().lab, code: codings().lab === SYSTEMS.LOINC ? '4548-4' : '0' }, unit: '%', op: '>', value: 0, level: 'info', message: 'Describe the alert.' }]);
 
   function draw() {
     const rules = getRules();
@@ -42,7 +43,8 @@ onScreen('rules', main => {
       return h('fieldset', {}, h('legend', { textContent: rule.title }),
         h('p', { className: 'evidence', textContent: evidenceLabel(rule) }),
         input('Title', rule.title, v => { rule.title = v; }),
-        input('LOINC code', rule.code.code, v => { rule.code = { ...rule.code, code: v.trim() }; }),
+        input('Code system', rule.code.system, v => { rule.code = { ...rule.code, system: v.trim() }; }),
+        input('Code', rule.code.code, v => { rule.code = { ...rule.code, code: v.trim() }; }),
         input('Unit (UCUM)', rule.unit, v => { rule.unit = v.trim(); }),
         select('Compare', OPERATORS, rule.op, v => { rule.op = v; }),
         input('Value', rule.value, v => { rule.value = v.trim() === '' ? NaN : Number(v); }, false, { inputMode: 'decimal' }),

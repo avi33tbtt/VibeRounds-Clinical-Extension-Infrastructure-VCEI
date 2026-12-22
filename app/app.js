@@ -1,4 +1,5 @@
 import './settings.js';
+import './codings-screen.js';
 import './context.js';
 import './map.js';
 import './form.js';

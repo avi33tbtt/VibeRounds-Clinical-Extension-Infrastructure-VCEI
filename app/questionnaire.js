@@ -5,7 +5,7 @@ export const TYPES = ['decimal', 'integer', 'boolean', 'string', 'date', 'choice
 export const FORM = { type: 'object', required: ['title', 'groups'], properties: { title: { type: 'string' }, groups: { type: 'array', minItems: 1, items: {
   type: 'object', required: ['title', 'items'], properties: { title: { type: 'string' }, items: { type: 'array', minItems: 1, items: {
     type: 'object', required: ['text', 'type'], properties: { text: { type: 'string' }, type: { type: 'string', enum: TYPES },
-      unit: { type: 'string' }, system: { type: 'string' }, code: { type: 'string' }, options: { type: 'array', items: { type: 'string' } } } } } } } } } };
+      kind: { type: 'string' }, unit: { type: 'string' }, system: { type: 'string' }, code: { type: 'string' }, options: { type: 'array', items: { type: 'string' } } } } } } } } } };
 
 // Gives every group and item a linkId that stays the same through later edits.
 export function withIds(spec) {

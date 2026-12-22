@@ -1,4 +1,5 @@
 import { askJson } from './llm.js';
+import { codings } from './codings.js';
 import { load } from './settings.js';
 import { get, set, drop, h, busy, onScreen } from './store.js';
 
@@ -18,7 +19,7 @@ onScreen('context', main => {
   go.onclick = () => busy(go, status, async () => {
     const query = disease.value.trim();
     if (!query) throw new Error('Enter a disease first.');
-    const data = await askJson(load(), `Context card for the disease "${query}": standard title, SNOMED CT and ICD-10 codes, synonyms, and assumptions to confirm (age group, care setting, country, units).`, CARD);
+    const data = await askJson(load(), `Context card for the disease "${query}": standard title, codes in ${codings().other} (also ICD-10), synonyms, and assumptions to confirm (age group, care setting, country, units).`, CARD);
     drop('map'); drop('form');
     set('context', { ...data, query, confirmed: false });
     edit(get('context'));
