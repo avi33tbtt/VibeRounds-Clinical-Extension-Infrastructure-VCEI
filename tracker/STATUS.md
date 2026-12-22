@@ -1,7 +1,7 @@
 # Status
 
-**Current phase:** P7  
-**Next task:** P7.3  
+**Current phase:** P8  
+**Next task:** P8.1  
 **Blocked:** P5.3 (token needs Pull requests: write)
 
 | Phase | Title | Done |
@@ -13,6 +13,6 @@
 | [P4](P4.md) | Case and cohort export, download | 4/4 |
 | [P5](P5.md) | Publish by pull request | 3/4 |
 | [P6](P6.md) | Multimorbidity and medicine context | 4/4 |
-| [P7](P7.md) | Whole-patient context | 2/3 |
+| [P7](P7.md) | Whole-patient context | 3/3 |
 | [P8](P8.md) | Form Engine MVP (new repo) | 0/6 |
 | [P9](P9.md) | CIP (new repo) | 0/4 |
