@@ -1,0 +1,202 @@
+{
+ "resourceType": "Questionnaire",
+ "id": "insulin-order-set",
+ "url": "https://github.com/avi33tbtt/VibeRounds-Clinical-Extension-Infrastructure-VCEI/Questionnaire/insulin-order-set",
+ "version": "0.1.0",
+ "name": "InsulinOrderSet",
+ "title": "Subcutaneous insulin order set (blank template, LLM draft)",
+ "status": "draft",
+ "experimental": true,
+ "subjectType": [
+  "Patient"
+ ],
+ "description": "Prototype. Not for clinical use. A clinician or hospital protocol fills every dose and threshold. Nothing is calculated.",
+ "item": [
+  {
+   "linkId": "note",
+   "text": "LLM draft, not reviewed. Do not order correction insulin alone (sliding scale only). This form calculates no dose.",
+   "type": "display"
+  },
+  {
+   "linkId": "protocol",
+   "text": "Hospital protocol name and version",
+   "type": "string"
+  },
+  {
+   "linkId": "basal",
+   "text": "Basal insulin",
+   "type": "group",
+   "item": [
+    {
+     "linkId": "basal-insulin",
+     "text": "Insulin",
+     "type": "string"
+    },
+    {
+     "linkId": "basal-dose",
+     "text": "Dose",
+     "type": "decimal",
+     "extension": [
+      {
+       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+       "valueCoding": {
+        "system": "http://unitsofmeasure.org",
+        "code": "[iU]",
+        "display": "units"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "basal-time",
+     "text": "Time",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "linkId": "prandial",
+   "text": "Prandial insulin",
+   "type": "group",
+   "item": [
+    {
+     "linkId": "prandial-insulin",
+     "text": "Insulin",
+     "type": "string"
+    },
+    {
+     "linkId": "breakfast-dose",
+     "text": "Breakfast dose",
+     "type": "decimal",
+     "extension": [
+      {
+       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+       "valueCoding": {
+        "system": "http://unitsofmeasure.org",
+        "code": "[iU]",
+        "display": "units"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "lunch-dose",
+     "text": "Lunch dose",
+     "type": "decimal",
+     "extension": [
+      {
+       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+       "valueCoding": {
+        "system": "http://unitsofmeasure.org",
+        "code": "[iU]",
+        "display": "units"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "dinner-dose",
+     "text": "Dinner dose",
+     "type": "decimal",
+     "extension": [
+      {
+       "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+       "valueCoding": {
+        "system": "http://unitsofmeasure.org",
+        "code": "[iU]",
+        "display": "units"
+       }
+      }
+     ]
+    },
+    {
+     "linkId": "prandial-hold",
+     "text": "When to hold",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "linkId": "correction",
+   "text": "Correction insulin (with basal, not alone)",
+   "type": "group",
+   "item": [
+    {
+     "linkId": "correction-insulin",
+     "text": "Insulin",
+     "type": "string"
+    },
+    {
+     "linkId": "correction-row",
+     "text": "Correction step",
+     "type": "group",
+     "item": [
+      {
+       "linkId": "glucose-from",
+       "text": "Glucose from (state units)",
+       "type": "string"
+      },
+      {
+       "linkId": "glucose-to",
+       "text": "Glucose to (state units)",
+       "type": "string"
+      },
+      {
+       "linkId": "correction-dose",
+       "text": "Additional dose",
+       "type": "decimal",
+       "extension": [
+        {
+         "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+         "valueCoding": {
+          "system": "http://unitsofmeasure.org",
+          "code": "[iU]",
+          "display": "units"
+         }
+        }
+       ]
+      }
+     ],
+     "repeats": true
+    }
+   ]
+  },
+  {
+   "linkId": "hypo",
+   "text": "Hypoglycaemia actions",
+   "type": "group",
+   "item": [
+    {
+     "linkId": "hypo-threshold",
+     "text": "Act when glucose is below (state units)",
+     "type": "string"
+    },
+    {
+     "linkId": "hypo-treatment",
+     "text": "Treatment",
+     "type": "text"
+    },
+    {
+     "linkId": "hypo-recheck",
+     "text": "When to recheck",
+     "type": "text"
+    },
+    {
+     "linkId": "hypo-notify",
+     "text": "Whom to notify",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "linkId": "prescriber",
+   "text": "Ordering clinician",
+   "type": "string"
+  },
+  {
+   "linkId": "ordered",
+   "text": "Date and time of order",
+   "type": "dateTime"
+  }
+ ]
+}
