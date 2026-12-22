@@ -1,11 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
 import { importFiles, parseFile, parseCsv, MAX_BYTES } from '../app/import.js';
-
-const file = (name, text) => ({ name, size: Buffer.byteLength(text), text: async () => text });
-const dir = new URL('./fixtures/synthetic/', import.meta.url);
-export const fixtures = () => readdirSync(dir).map(n => file(n, readFileSync(new URL(n, dir), 'utf8')));
+import { file, fixtures } from './helpers.js';
 
 test('good files load', async () => {
   const { resources, report } = await importFiles(fixtures());
