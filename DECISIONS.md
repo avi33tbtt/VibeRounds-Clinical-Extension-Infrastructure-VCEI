@@ -13,4 +13,4 @@ Defaults are **proposed**, not accepted, until the owner confirms. Record accept
 
 ## Accepted
 
-None yet.
+- 2026-12-22 Renderer: **LHC-Forms 44.3.2** (chosen in P0.5; owner may override). Both it and Smart Forms 1.6.0 rendered the DM2 form and calculated BMI (80 kg, 170 cm = 27.7) in headless Chromium. LHC-Forms is a web component with no build step, which suits a static app and embedding in an EMR; Smart Forms needs React. Load `assets/lib/zone.min.js` before `lhc-forms.js`. Keep its licence file (includes LOINC terms) with any copy.
