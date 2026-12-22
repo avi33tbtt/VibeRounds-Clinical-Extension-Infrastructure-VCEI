@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.on('pageerror', lambda e: errors.append(str(e)))
     g.goto(url)
     assert g.locator('nav a').count() == 10 and g.locator('h2').inner_text() == 'Settings'
-    g.click('text=Context'); assert g.locator('h2').inner_text() == 'Context' and g.url.endswith('#context')
+    g.click('nav >> text=Context'); g.wait_for_selector('h2:text("Context")'); assert g.locator('h2').inner_text() == 'Context' and g.url.endswith('#context')
     g.reload(); assert g.locator('h2').inner_text() == 'Context'
     g.set_viewport_size({'width': 360, 'height': 700})
     assert g.evaluate('document.documentElement.scrollWidth') <= 360
