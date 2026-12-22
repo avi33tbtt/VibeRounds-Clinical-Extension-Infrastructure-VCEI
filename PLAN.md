@@ -61,7 +61,7 @@ Diabetes example:
 | Monitoring (HbA1c, glucose, BP, weight) | Home glucose log |
 | Complication assessment (kidney, eye, foot, nerve, heart) | Diet and activity |
 | Screening | BMI and weight |
-| Insulin order set (see section 9) | Sleep, medication adherence, hypoglycaemia symptoms |
+| Insulin order set (see section 10) | Sleep, medication adherence, hypoglycaemia symptoms |
 
 ## 5. Contextual element
 
@@ -107,9 +107,30 @@ A `Questionnaire` alone does not carry all alerts, and many EMRs do not support 
 - **Codes are never trusted from the LLM.** Look up LOINC and SNOMED CT on a terminology server and RxNorm with the RxNav API. Unverified codes are marked and block publishing. Check browser access, usage terms and SNOMED CT licensing for the target country before relying on any server.
 - **Do not write a form renderer.** Evaluate [Smart Forms](https://smartforms.csiro.au/docs/) (CSIRO, Apache 2.0) and LHC-Forms (NLM). The Form Engine should use the same one, so preview equals production.
 
-Screens: Settings, Context, Map, Form builder with preview, Rules, Analytics, Test, Package and publish, Library.
+Screens: Settings, Data (optional), Context, Map, Form builder with preview, Rules, Analytics, Test, Package and publish, Library.
 
-## 8. Marketplace and analytics fit
+## 8. Data import and exploration (optional)
+
+Purpose: answer **"will this form and these rules work on this data?"** Patient and cohort analytics stay in the Case and Cohort apps. A user can still start from a context with no data.
+
+**Import:** in the browser only, no server. FHIR JSON, NDJSON / JSONL and Synthea CSV, checked before loading, following the Cohort and Case apps' file checks (not their database import). Set and test a size limit. Data is held in memory and cleared on close. Only synthetic, or de-identified, ethically approved and legally permitted data.
+
+| While creating a form | What the data shows |
+|---|---|
+| Choosing items | Which codes exist, how often, how recently |
+| Codes and units | Local codes needing mapping, mixed units, free text where codes are expected |
+| Preview | How the form pre-fills for an existing patient, and which fields stay empty |
+| Rules | Dry run: how many patients each alert would flag |
+| Multimorbidity and medicines | Which conditions and drugs occur together |
+
+Rules:
+
+- **No patient records to the LLM.** Only summaries (codes, units, counts), shown to the user before sending, with small counts hidden. Local code names and free text can hold identifiers, so they are reviewed too.
+- **Data does not set clinical limits.** A common value is not an acceptable one. Ranges still need a source and a reviewer.
+- **No data in packages.** Imported records are never downloaded or published with a package.
+- Mappings made here ship as a `ConceptMap`; each new site must check them against its own codes.
+
+## 9. Marketplace and analytics fit
 
 Seen in the current repos:
 
@@ -125,7 +146,7 @@ So:
 4. Publishing is a **pull request** with the user's own fine-grained token, never a direct push to `main`. CI checks schema, codes, manifest and tests.
 5. Apps check checksums but not signatures. Publisher signing is needed before third parties publish.
 
-## 9. Safety rules
+## 10. Safety rules
 
 - Every range, alert and recommendation shows its source or "LLM draft, not reviewed". The LLM's memory is not a source.
 - Status flow: `draft -> reviewed -> published`. Review records who and when.
@@ -133,7 +154,7 @@ So:
 - Alerts have levels (info, warning, critical). Only critical interrupts.
 - PHR forms tell the user what to do for dangerous values, using reviewed text only.
 
-## 10. Form Engine (separate repo)
+## 11. Form Engine (separate repo)
 
 Goal: import a package once; forms work for every patient.
 
@@ -148,18 +169,18 @@ Goal: import a package once; forms work for every patient.
 
 Limits to plan for: old data appears only if it exists and can be mapped. Some EMRs restrict writes, so test each. Run alerts silently on old patients first, to avoid an alert flood.
 
-## 11. CIP (separate repo, later)
+## 12. CIP (separate repo, later)
 
 Chat adapter, patient and clinician identity, consent, and audit. Chat text maps to a `QuestionnaireResponse` for the same forms. The person **confirms before anything is saved**. Check each chat app's terms and privacy law before sending health data through it.
 
-## 12. Phases
+## 13. Phases
 
 | # | Work | Done when |
 |---|---|---|
 | P0 | Repo skeleton, package and element schemas, one hand-made DM2 package | Validates, renders, extracts Observations |
 | P1 | Settings, OpenRouter, context card, map | DM2 map generated and schema-valid |
-| P2 | Form builder, preview, terminology checks | Unverified codes are flagged and block publish |
-| P3 | Rules, charting, synthetic test patients | Alerts match expected results |
+| P2 | Form builder, preview, terminology checks, data import, data profile, pre-fill preview | Unverified codes are flagged and block publish; a synthetic import shows correct code and unit counts and pre-fills the form |
+| P3 | Rules, charting, synthetic test patients, alert dry run on imported data | Alerts and flagged counts match expected results |
 | P4 | Case and cohort export, download | Both apps install and run the DM2 files |
 | P5 | Publish by pull request, `fhir/forms/` in Marketplace | CI passes; a broken package fails |
 | P6 | Form Engine MVP against a test FHIR server (e.g. HAPI) | Old data shows, new data is saved |
@@ -169,7 +190,7 @@ Chat adapter, patient and clinician identity, consent, and audit. Chat text maps
 
 **First slice:** DM2 monitoring form, end to end through P0 to P4, before adding breadth.
 
-## 13. Decisions needed
+## 14. Decisions needed
 
 | Question | Proposed default |
 |---|---|
