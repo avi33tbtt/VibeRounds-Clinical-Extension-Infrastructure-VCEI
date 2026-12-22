@@ -2,7 +2,7 @@
 
 **Current phase:** P8  
 **Next task:** P8.1  
-**Blocked:** P5.3 (token needs Pull requests: write)
+**Blocked:** none
 
 | Phase | Title | Done |
 |---|---|---|
@@ -11,7 +11,7 @@
 | [P2](P2.md) | Form builder, terminology checks, data import | 8/8 |
 | [P3](P3.md) | Rules, charting, test patients, dry run | 6/6 |
 | [P4](P4.md) | Case and cohort export, download | 4/4 |
-| [P5](P5.md) | Publish by pull request | 3/4 |
+| [P5](P5.md) | Publish by pull request | 4/4 |
 | [P6](P6.md) | Multimorbidity and medicine context | 4/4 |
 | [P7](P7.md) | Whole-patient context | 3/3 |
 | [P8](P8.md) | Form Engine MVP (new repo) | 0/6 |
