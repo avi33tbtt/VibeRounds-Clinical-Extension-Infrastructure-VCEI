@@ -1,0 +1,7 @@
+{
+  "format": "vcei-package/1",
+  "id": "sample",
+  "version": "0.1.0",
+  "status": "draft",
+  "files": [ { "path": "element.json", "role": "test", "sha256": "4f8bcfef3c9f47abf83a851cb1b5083d2e1dfed53531b4fae1779cf4488acedc", "bytes": 519 } ]
+}

@@ -6,7 +6,7 @@
 
 | Phase | Title | Done |
 |---|---|---|
-| [P0](P0.md) | Skeleton, schemas, one hand-made DM2 package | 1/6 |
+| [P0](P0.md) | Skeleton, schemas, one hand-made DM2 package | 2/6 |
 | [P1](P1.md) | Settings, LLM, context card, map | 0/5 |
 | [P2](P2.md) | Form builder, terminology checks, data import | 0/8 |
 | [P3](P3.md) | Rules, charting, test patients, dry run | 0/6 |
