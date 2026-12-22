@@ -1,0 +1,6 @@
+DATE,PATIENT,CODE,DESCRIPTION,VALUE,UNITS,TYPE
+2025-01-10,p1,4548-4,HbA1c,9.4,%,numeric
+2026-03-10,p1,4548-4,HbA1c,8.1,%,numeric
+2026-02-01,p2,4548-4,HbA1c,65,mmol/mol,numeric
+2026-03-10,p1,29463-7,Body weight,80,kg,numeric
+2026-03-10,p3,72166-2,"Smoking status, adult",Never smoker,,text

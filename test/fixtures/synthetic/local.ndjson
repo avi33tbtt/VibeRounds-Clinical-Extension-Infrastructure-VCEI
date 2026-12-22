@@ -1,0 +1,2 @@
+{"resourceType":"Observation","status":"final","subject":{"reference":"Patient/p2"},"code":{"coding":[{"system":"urn:local:lab","code":"GLU-F"}]},"effectiveDateTime":"2026-02-01","valueQuantity":{"value":140,"unit":"mg/dL"}}
+{"resourceType":"Observation","status":"final","subject":{"reference":"urn:uuid:p3"},"code":{"text":"sugar after food"},"valueString":"high"}

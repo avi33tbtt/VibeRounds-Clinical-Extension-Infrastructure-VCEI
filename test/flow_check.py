@@ -52,10 +52,14 @@ def run(steps):
                 g.click('text=Verify codes'); g.wait_for_selector('text=FALSE CODE')
                 screen('Package and publish'); g.click('text=Verify all codes'); g.wait_for_selector('text=Publishing is blocked')
                 g.wait_for_selector('text=0-0 is FALSE')
+            if steps >= 6:
+                import glob
+                screen('Data (optional)'); g.set_input_files('#files', sorted(glob.glob('test/fixtures/synthetic/*'))); g.click('text=Load files')
+                g.wait_for_selector('text=14 records in memory.')
             assert not errors, errors
             b.close()
     finally:
         srv.terminate(); srv.wait()
     print('flow check OK, steps', steps)
 
-run(int(sys.argv[1]) if len(sys.argv) > 1 else 5)
+run(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
