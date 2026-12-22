@@ -1,13 +1,13 @@
 # Status
 
 **Current phase:** P1  
-**Next task:** P1.3  
+**Next task:** P1.4  
 **Blocked:** none
 
 | Phase | Title | Done |
 |---|---|---|
 | [P0](P0.md) | Skeleton, schemas, one hand-made DM2 package | 6/6 |
-| [P1](P1.md) | Settings, LLM, context card, map | 2/5 |
+| [P1](P1.md) | Settings, LLM, context card, map | 3/5 |
 | [P2](P2.md) | Form builder, terminology checks, data import | 0/8 |
 | [P3](P3.md) | Rules, charting, test patients, dry run | 0/6 |
 | [P4](P4.md) | Case and cohort export, download | 0/4 |
