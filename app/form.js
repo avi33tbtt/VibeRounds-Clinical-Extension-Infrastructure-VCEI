@@ -1,6 +1,6 @@
 import { askJson } from './llm.js';
 import { load } from './settings.js';
-import { FORM, withIds, compile } from './questionnaire.js';
+import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
@@ -10,12 +10,43 @@ onScreen('form', main => {
   const status = h('p', { role: 'status' }), out = h('div');
   const go = h('button', { textContent: get(key) ? 'Draft again (replaces edits)' : 'Draft this form' });
 
+  const frame = h('iframe', { src: 'preview.html', title: 'Form preview' });
+  const preview = () => frame.contentWindow?.postMessage(get('questionnaire'), location.origin);
+  frame.onload = preview;
+
   function draw(spec) {
-    const q = compile(spec);
-    set(key, spec); set('questionnaire', q);
+    const save = () => { set(key, spec); set('questionnaire', compile(spec)); preview(); };
+    const field = (label, target, name, props = {}) => {
+      const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
+      input.onchange = () => { target[name] = input.value; save(); };
+      return h('label', {}, label, input);
+    };
+    const button = (textContent, action) => {
+      const b = h('button', { textContent });
+      b.onclick = () => { action(); save(); draw(spec); };
+      return b;
+    };
+    const item = (g, x) => {
+      const type = h('select', {}, ...TYPES.map(t => h('option', { textContent: t })));
+      type.value = x.type;
+      type.onchange = () => { x.type = type.value; save(); draw(spec); };
+      const options = { options: (x.options ?? []).join('\n') };
+      const choices = field('Options, one per line', options, 'options', { rows: 3 });
+      choices.addEventListener('change', () => { x.options = options.options.split('\n'); save(); });
+      const question = field('Question', x, 'text');
+      question.querySelector('input').setAttribute('aria-label', 'Question');
+      return h('fieldset', {}, question, h('label', {}, 'Type', type),
+        ...(x.type === 'decimal' || x.type === 'integer' ? [field('Unit (UCUM)', x, 'unit')] : []),
+        ...(x.type === 'choice' ? [choices] : []),
+        field('Code system', x, 'system'), field('Code', x, 'code'),
+        button('Remove', () => g.items.splice(g.items.indexOf(x), 1)));
+    };
+    save();
     out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
-      ...spec.groups.flatMap(g => [h('h3', { textContent: g.title }),
-        h('ul', {}, ...g.items.map(x => h('li', { textContent: [x.text, x.type, x.unit, x.code].filter(Boolean).join(', ') })))]));
+      h('h3', { textContent: 'Preview' }), frame,
+      h('h3', { textContent: 'Items' }), field('Form title', spec, 'title'),
+      ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
+        button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string' }))]));
   }
   const generate = () => busy(go, status, async () => {
     const spec = await askJson(load(), `Form "${selected.name}" (${selected.audience === 'emr' ? 'for clinicians in an EMR' : 'for the patient at home'}). Purpose: ${selected.reason}. Context: ${JSON.stringify(context)}. At most 20 items. Units in UCUM. LOINC or SNOMED CT codes only where confident.`, FORM);

@@ -5,15 +5,18 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('./app', import.meta.url));
+// The form renderer is served from its npm package, licence file included.
+const lforms = fileURLToPath(new URL('./node_modules/lforms/dist/lforms', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json' };
-const headers = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-cache' };
+const headers = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-cache' };
 
 export const server = createServer(async (req, res) => {
   try {
     if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405, headers).end();
     const path = decodeURIComponent(req.url.split('?')[0]);
-    const file = normalize(join(root, path.endsWith('/') ? `${path}index.html` : path));
-    if (!file.startsWith(root + sep)) throw new Error('outside app/');
+    const [base, rest] = path.startsWith('/lforms/') ? [lforms, path.slice(7)] : [root, path];
+    const file = normalize(join(base, rest.endsWith('/') ? `${rest}index.html` : rest));
+    if (!file.startsWith(base + sep)) throw new Error('outside the served folder');
     const body = await readFile(file);
     res.writeHead(200, { ...headers, 'Content-Type': types[extname(file)] ?? 'application/octet-stream' }).end(body);
   } catch {
