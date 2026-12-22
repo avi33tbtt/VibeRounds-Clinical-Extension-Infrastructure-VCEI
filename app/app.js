@@ -3,6 +3,7 @@ import './codings-screen.js';
 import './context.js';
 import './map.js';
 import './form.js';
+import './combine-screen.js';
 import './publish.js';
 import './download.js';
 import './data.js';
@@ -16,6 +17,7 @@ const screens = [
   ['context', 'Context', 'Draft, edit and confirm the clinical context.'],
   ['map', 'Map', 'Forms and analytics for the context.'],
   ['form', 'Form builder', 'Build and preview one form.'],
+  ['combine', 'Combine', 'Merge forms for more than one condition.'],
   ['rules', 'Rules', 'Alerts with their source and review status.'],
   ['analytics', 'Analytics', 'What the apps can run.'],
   ['test', 'Test', 'Alert dry run on imported data.'],
