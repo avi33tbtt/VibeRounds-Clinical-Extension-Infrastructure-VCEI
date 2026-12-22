@@ -1,7 +1,7 @@
 # Status
 
-**Current phase:** P4  
-**Next task:** P4.4  
+**Current phase:** P5  
+**Next task:** P5.1  
 **Blocked:** none
 
 | Phase | Title | Done |
@@ -10,7 +10,7 @@
 | [P1](P1.md) | Settings, LLM, context card, map | 5/5 |
 | [P2](P2.md) | Form builder, terminology checks, data import | 8/8 |
 | [P3](P3.md) | Rules, charting, test patients, dry run | 6/6 |
-| [P4](P4.md) | Case and cohort export, download | 3/4 |
+| [P4](P4.md) | Case and cohort export, download | 4/4 |
 | [P5](P5.md) | Publish by pull request | 0/4 |
 | [P6](P6.md) | Multimorbidity and medicine context | 0/4 |
 | [P7](P7.md) | Whole-patient context | 0/3 |

@@ -17,6 +17,6 @@ onScreen('publish', main => {
     for (const c of codesIn(get('context'), specs())) results[keyOf(c)] = await verify(c);
     set('codes', results); draw();
   });
-  main.append(go, status, out, h('p', { textContent: 'Packaging and publishing are not built yet (P4, P5).' }));
+  main.append(go, status, out, h('p', { textContent: 'Publishing is blocked until every code is verified. A download is always a draft.' }));
   draw();
 });

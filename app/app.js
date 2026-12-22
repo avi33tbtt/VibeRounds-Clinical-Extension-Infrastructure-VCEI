@@ -4,6 +4,7 @@ import './context.js';
 import './map.js';
 import './form.js';
 import './publish.js';
+import './download.js';
 import './data.js';
 import './rules-screen.js';
 import './dryrun-screen.js';
