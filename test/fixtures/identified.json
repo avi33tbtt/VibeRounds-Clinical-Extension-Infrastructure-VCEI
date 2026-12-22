@@ -1,0 +1,6 @@
+{"resourceType":"Bundle","type":"collection","entry":[
+ {"resource":{"resourceType":"Patient","id":"MRN-778812","gender":"female","birthDate":"1961-03-14","name":[{"family":"Testperson","given":["Asha"]}],"telecom":[{"value":"+977-9800000000"}],"address":[{"line":["14 Sample Road"],"city":"Exampletown"}],"text":{"div":"<div>Asha Testperson</div>"}}},
+ {"resource":{"resourceType":"Condition","id":"c-Testperson","subject":{"reference":"Patient/MRN-778812","display":"Asha Testperson"},"code":{"text":"Asha has diabetes","coding":[{"system":"http://snomed.info/sct","code":"44054006","display":"Asha T2DM"}]},"onsetDateTime":"2015-07-09","note":[{"text":"Lives at 14 Sample Road"}]}},
+ {"resource":{"resourceType":"Observation","status":"final","subject":{"reference":"Patient/MRN-778812"},"code":{"coding":[{"system":"http://loinc.org","code":"4548-4"}]},"effectiveDateTime":"2026-05-02T10:00:00Z","valueQuantity":{"value":8.1,"unit":"% per Asha"},"performer":[{"display":"Dr Sample"}],"extension":[{"url":"x","valueString":"MRN-778812"}]}},
+ {"resource":{"resourceType":"Observation","status":"final","subject":{"reference":"Patient/MRN-778812"},"code":{"coding":[{"system":"http://hospital.example/local","code":"ASHA-1961"}]},"valueString":"Call +977-9800000000"}}
+]}
