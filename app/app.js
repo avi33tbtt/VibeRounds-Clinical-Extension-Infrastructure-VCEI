@@ -4,6 +4,7 @@ import './context.js';
 import './map.js';
 import './form.js';
 import './combine-screen.js';
+import './medicines-screen.js';
 import './publish.js';
 import './download.js';
 import './data.js';
@@ -18,6 +19,7 @@ const screens = [
   ['map', 'Map', 'Forms and analytics for the context.'],
   ['form', 'Form builder', 'Build and preview one form.'],
   ['combine', 'Combine', 'Merge forms for more than one condition.'],
+  ['medicines', 'Medicines', 'Monitoring and contraindications for a medicine.'],
   ['rules', 'Rules', 'Alerts with their source and review status.'],
   ['analytics', 'Analytics', 'What the apps can run.'],
   ['test', 'Test', 'Alert dry run on imported data.'],
