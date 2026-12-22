@@ -30,3 +30,7 @@ Defaults are **proposed**, not accepted, until the owner confirms. Record accept
 - Only the code and system are sent. No answer, or an unsupported system, means **unverified**, never verified.
 - Production use needs a licensed or self-hosted server (for example Ontoserver).
 - RxNav moves to "RxNorm Tools" in early 2027; recheck the API address then.
+
+## Proposed: publisher signing (P5.4, 2026-12-23, owner to confirm)
+
+Detached ECDSA P-256 signature over each package's `manifest.json`; trusted public keys ship with the apps, not with the Marketplace. Details: [plan/10-signing.md](plan/10-signing.md). Not built; needed before third parties publish.

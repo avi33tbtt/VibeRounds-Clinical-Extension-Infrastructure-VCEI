@@ -15,5 +15,6 @@ Open only the file you need. To do tasks, start with [AGENT.md](AGENT.md).
 | Safety rules | [plan/07-safety.md](plan/07-safety.md) |
 | Form Engine | [plan/08-form-engine.md](plan/08-form-engine.md) |
 | CIP | [plan/09-cip.md](plan/09-cip.md) |
+| Publisher signing | [plan/10-signing.md](plan/10-signing.md) |
 | Phases and tasks | [tracker/STATUS.md](tracker/STATUS.md) |
 | Decisions | [DECISIONS.md](DECISIONS.md) |
