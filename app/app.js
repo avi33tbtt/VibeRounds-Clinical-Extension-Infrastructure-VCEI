@@ -1,0 +1,28 @@
+// Hash-routed shell. A screen is [id, title, text, render?].
+const screens = [
+  ['settings', 'Settings', 'Connect your AI model.'],
+  ['data', 'Data (optional)', 'Importing data is not built yet (P2).'],
+  ['context', 'Context', 'Choosing a clinical context is not built yet (P1.4).'],
+  ['map', 'Map', 'The map of forms and analytics is not built yet (P1.5).'],
+  ['form', 'Form builder', 'The form builder is not built yet (P2).'],
+  ['rules', 'Rules', 'Rules are not built yet (P3).'],
+  ['analytics', 'Analytics', 'Analytics export is not built yet (P4).'],
+  ['test', 'Test', 'Testing is not built yet (P3).'],
+  ['publish', 'Package and publish', 'Packaging is not built yet (P4, P5).'],
+  ['library', 'Library', 'The library is not built yet.']
+];
+const nav = document.querySelector('nav'), main = document.querySelector('main');
+
+function show() {
+  const [id, title, text] = screens.find(s => s[0] === location.hash.slice(1)) ?? screens[0];
+  nav.replaceChildren(...screens.map(([i, t]) => {
+    const a = Object.assign(document.createElement('a'), { href: `#${i}`, textContent: t });
+    if (i === id) a.setAttribute('aria-current', 'page');
+    return a;
+  }));
+  main.replaceChildren(Object.assign(document.createElement('h2'), { textContent: title }),
+    Object.assign(document.createElement('p'), { textContent: text }));
+  document.dispatchEvent(new CustomEvent('screen', { detail: { id, main } }));
+}
+addEventListener('hashchange', () => { show(); main.focus(); });
+addEventListener('DOMContentLoaded', show);

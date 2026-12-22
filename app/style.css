@@ -1,0 +1,18 @@
+:root { color-scheme: light dark; --bg: light-dark(#fbfcfc, #101a1c); --ink: light-dark(#132a2e, #e3eeee);
+  --line: light-dark(#cddbdc, #2b4246); --accent: light-dark(#0b6772, #6fc7cf); --warn: light-dark(#8a4b00, #f0b45c); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif;
+  display: grid; grid-template: "head head" auto "nav main" 1fr / 14rem 1fr; min-height: 100vh; }
+header { grid-area: head; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; padding: .75rem 1.25rem; border-bottom: 2px solid var(--accent); }
+h1 { font-size: 1.15rem; margin: 0; } header p { margin: 0; color: var(--warn); font-size: .875rem; }
+nav { grid-area: nav; border-right: 1px solid var(--line); padding: .75rem 0; }
+nav a { display: block; padding: .4rem 1.25rem; color: inherit; text-decoration: none; border-left: 4px solid transparent; }
+nav a[aria-current] { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+main { grid-area: main; padding: 1.5rem; max-width: 40rem; min-width: 0; }
+label { display: block; margin: 1rem 0 .25rem; }
+input:not([type=checkbox]) { width: 100%; font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
+button { font: inherit; margin: 1rem .5rem 0 0; padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 40rem) { body { grid-template: "head" auto "nav" auto "main" 1fr / 100%; }
+  nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0; }
+  nav a { white-space: nowrap; border-left: 0; padding: .6rem .8rem; } nav a[aria-current] { text-decoration: underline; } }
