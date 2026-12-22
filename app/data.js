@@ -1,12 +1,31 @@
 import { importFiles, MAX_BYTES } from './import.js';
-import { profile } from './profile.js';
-import { h, busy, onScreen } from './store.js';
+import { profile, patientOf } from './profile.js';
+import { prefill } from './prefill.js';
+import { h, get, busy, onScreen } from './store.js';
 
 // Imported records live only in this variable. They are never stored, downloaded or published.
 export const data = { resources: [], report: [] };
 
 export const table = (head, rows) => h('div', { className: 'scroll' }, h('table', {},
   h('tr', {}, ...head.map(t => h('th', { textContent: t }))), ...rows.map(r => h('tr', {}, ...r.map(t => h('td', { textContent: t }))))));
+
+// A patient picker over the imported data. draw(id) returns the elements to show below it.
+export function patientPicker(draw) {
+  const ids = [...new Set(data.resources.map(patientOf).filter(Boolean))].sort();
+  const out = h('div'), select = h('select', {}, ...ids.map(i => h('option', { textContent: i })));
+  select.onchange = () => out.replaceChildren(...draw(select.value));
+  select.onchange();
+  return [h('label', {}, 'Patient', select), out];
+}
+
+function prefillPreview() {
+  const questionnaire = get('questionnaire');
+  const head = h('h3', { textContent: 'Pre-fill preview' });
+  if (!questionnaire) return [head, h('p', { textContent: 'Draft a form first to see how it pre-fills.' })];
+  return [head, h('p', { textContent: `Form: ${questionnaire.title}. Latest value per code. Units are not converted.` }),
+    ...patientPicker(id => [table(['Question', 'Filled value', 'Date', 'Why empty'], prefill(questionnaire, data.resources, id)
+      .map(r => [r.text, r.filled ? `${r.value}${r.unit ? ` ${r.unit}` : ''}` : '', r.date ?? '', r.why ?? '']))])];
+}
 
 function summary() {
   const p = profile(data.resources);
@@ -25,7 +44,7 @@ onScreen('data', main => {
   const draw = () => out.replaceChildren(h('p', { textContent: `${data.resources.length} records in memory.` }),
     h('ul', {}, ...data.report.map(f => h('li', { textContent: f.ok
       ? `${f.name}: ${f.count} loaded${f.skipped ? `, ${f.skipped} skipped (${f.problems.join(' ')})` : ''}`
-      : `${f.name}: not loaded. ${f.problems[0]}` }))), ...(data.resources.length ? summary() : []));
+      : `${f.name}: not loaded. ${f.problems[0]}` }))), ...(data.resources.length ? [...summary(), ...prefillPreview()] : []));
   load.onclick = () => busy(load, status, async () => {
     if (!input.files.length) throw new Error('Choose files first.');
     Object.assign(data, await importFiles([...input.files])); draw();

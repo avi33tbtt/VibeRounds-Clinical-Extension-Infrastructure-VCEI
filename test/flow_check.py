@@ -55,7 +55,7 @@ def run(steps):
             if steps >= 6:
                 import glob
                 screen('Data (optional)'); g.set_input_files('#files', sorted(glob.glob('test/fixtures/synthetic/*'))); g.click('text=Load files')
-                g.wait_for_selector('text=14 records in memory.'); g.wait_for_selector('td:text("4548-4")'); g.wait_for_selector('text=MIXED UNITS')
+                g.wait_for_selector('text=14 records in memory.'); g.wait_for_selector('td:text("4548-4")'); g.wait_for_selector('text=MIXED UNITS'); g.wait_for_selector('h3:text("Pre-fill preview")'); g.wait_for_selector('td:text("no data")')
             assert not errors, errors
             b.close()
     finally:
