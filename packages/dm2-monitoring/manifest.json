@@ -15,6 +15,18 @@
    "role": "rules",
    "sha256": "8eae9d2206cb2fa4e7cdbbe2bc69e981401d3aa29c90dbcb0ec214761abf2756",
    "bytes": 5594
+  },
+  {
+   "path": "tests/patients.ndjson",
+   "role": "test",
+   "sha256": "86a8f9785ff75ea3ef1e1b691384a638e671172720ef5711b9c4302faf94d42b",
+   "bytes": 4645
+  },
+  {
+   "path": "tests/expected.json",
+   "role": "test",
+   "sha256": "877399da5c74d7a9e7d7044d971644c48a7074f9f2519fc30eb5f919b8732a33",
+   "bytes": 975
   }
  ]
 }
