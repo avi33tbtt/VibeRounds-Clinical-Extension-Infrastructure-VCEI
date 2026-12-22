@@ -2,7 +2,7 @@
 
 **Current phase:** P0  
 **Next task:** P0.1  
-**Blocked:** none
+**Blocked:** P1.2
 
 | Phase | Title | Done |
 |---|---|---|

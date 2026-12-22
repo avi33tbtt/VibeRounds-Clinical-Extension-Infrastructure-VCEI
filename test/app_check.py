@@ -16,6 +16,18 @@ with sync_playwright() as p:
     g.reload(); assert g.locator('h2').inner_text() == 'Context'
     g.set_viewport_size({'width': 360, 'height': 700})
     assert g.evaluate('document.documentElement.scrollWidth') <= 360
+    logs = []; g.on('console', lambda m: logs.append(m.text))
+    status = [200]
+    g.route('https://openrouter.ai/**', lambda r: r.fulfill(status=status[0], json={'choices': [{}]}, headers={'access-control-allow-origin': '*'}))
+    g.goto(url + '#settings')
+    g.fill('#key', 'sk-test-SECRET'); g.fill('#model', 'test/model'); g.click('#save')
+    stored = "[sessionStorage.getItem('vcei.llm'), localStorage.getItem('vcei.llm')]"
+    s, l = g.evaluate(stored); assert 'SECRET' in s and l is None
+    g.click('#test'); g.wait_for_selector('text=Connection works.')
+    status[0] = 401; g.click('#test'); g.wait_for_selector('text=OpenRouter answered 401')
+    g.check('#remember'); g.click('#save'); assert g.evaluate(stored)[0] is None
+    g.click('#clear'); assert g.evaluate(stored) == [None, None]
+    assert not any('SECRET' in t for t in logs)
     assert not errors, errors
     b.close()
 print('app check OK')
