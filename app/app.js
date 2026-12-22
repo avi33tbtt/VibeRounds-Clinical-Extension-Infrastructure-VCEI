@@ -8,6 +8,7 @@ import './medicines-screen.js';
 import './publish.js';
 import './download.js';
 import './data.js';
+import './patient-screen.js';
 import './rules-screen.js';
 import './dryrun-screen.js';
 import './analytics-screen.js';
@@ -15,6 +16,7 @@ import './analytics-screen.js';
 const screens = [
   ['settings', 'Settings', 'Connect your AI model.'],
   ['data', 'Data (optional)', 'Check a form against synthetic data.'],
+  ['patient', 'Whole patient', 'Rank problems from de-identified records.'],
   ['context', 'Context', 'Draft, edit and confirm the clinical context.'],
   ['map', 'Map', 'Forms and analytics for the context.'],
   ['form', 'Form builder', 'Build and preview one form.'],
