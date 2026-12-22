@@ -1,0 +1,43 @@
+// Alert rules on numeric Observations, compiled to PlanDefinition with FHIRPath conditions.
+export const LEVELS = ['info', 'warning', 'critical'];
+export const OPERATORS = ['<', '<=', '>', '>='];
+const PRIORITY = { info: 'routine', warning: 'urgent', critical: 'stat' };
+const UCUM = 'http://unitsofmeasure.org';
+
+// A rule is { id, title, code: { system, code }, unit, op, value, level, message }.
+export function expressionFor(rule) {
+  if (!OPERATORS.includes(rule.op) || typeof rule.value !== 'number' || !Number.isFinite(rule.value)) throw new Error(`Rule ${rule.id} needs an operator and a number.`);
+  return `%resource.value.ofType(Quantity).value ${rule.op} ${rule.value}`;
+}
+
+function action(rule) {
+  if (!LEVELS.includes(rule.level)) throw new Error(`Rule ${rule.id} needs a level.`);
+  return { id: rule.id, title: rule.title, description: rule.message, priority: PRIORITY[rule.level],
+    code: [{ coding: [{ system: rule.code.system, code: rule.code.code }] }],
+    condition: [{ kind: 'applicability', expression: { language: 'text/fhirpath', expression: expressionFor(rule) } }],
+    input: [{ type: 'Observation', codeFilter: [{ path: 'code', code: [rule.code] }],
+      extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/elementdefinition-allowedUnits', valueCodeableConcept: { coding: [{ system: UCUM, code: rule.unit }] } }] }] };
+}
+
+export function toPlanDefinition(rules, { id, title }) {
+  return { resourceType: 'PlanDefinition', id, status: 'draft', experimental: true, title,
+    description: 'Prototype alert rules. Synthetic data only. Not for clinical use.', ...(rules.length && { action: rules.map(action) }) };
+}
+
+const levelOf = priority => Object.keys(PRIORITY).find(k => PRIORITY[k] === priority);
+const sameCode = (a, b) => a.system === b.system && a.code === b.code;
+
+// evaluate(resource, expression) is a FHIRPath engine. A unit that differs is reported, never converted.
+export function runRules(plan, observation, evaluate) {
+  return (plan.action ?? []).flatMap(a => {
+    const code = a.code[0].coding[0];
+    if (!(observation.code?.coding ?? []).some(c => sameCode(c, code))) return [];
+    const want = a.input[0].extension[0].valueCodeableConcept.coding[0].code;
+    const q = observation.valueQuantity, has = q?.code ?? q?.unit;
+    const base = { id: a.id, level: levelOf(a.priority), message: a.description };
+    if (typeof q?.value !== 'number') return [{ ...base, status: 'not-a-number' }];
+    if (has !== want) return [{ ...base, status: 'unit-differs' }];
+    const result = evaluate(observation, a.condition[0].expression.expression);
+    return [{ ...base, status: result[0] === true ? 'fired' : 'clear' }];
+  });
+}
