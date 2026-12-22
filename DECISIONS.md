@@ -13,6 +13,7 @@ Defaults are **proposed**, not accepted, until the owner confirms. Record accept
 
 ## Accepted
 
+- 2026-12-22 Target country: **India** (set by the owner).
 - 2026-12-22 Renderer: **LHC-Forms 44.3.2** (chosen in P0.5; owner may override). Both it and Smart Forms 1.6.0 rendered the DM2 form and calculated BMI (80 kg, 170 cm = 27.7) in headless Chromium. LHC-Forms is a web component with no build step, which suits a static app and embedding in an EMR; Smart Forms needs React. Load `assets/lib/zone.min.js` before `lhc-forms.js`. Keep its licence file (includes LOINC terms) with any copy.
 
 ## Proposed: terminology servers (P2.3, checked 2026-12-22, owner to confirm)
@@ -23,7 +24,7 @@ Defaults are **proposed**, not accepted, until the owner confirms. Record accept
 | RxNorm | RxNav REST | CORS yes ([FAQ](https://lhncbc.nlm.nih.gov/RxNav/information/FAQs.html)) | No licence needed; max 20 requests/s per IP ([terms](https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html)) |
 
 - Rejected for now: `fhir.loinc.org` (needs a LOINC login in the browser).
-- **SNOMED CT licence:** free in [member countries](https://www.snomed.org/members). Elsewhere an Affiliate Licence through MLDS is required before use, and fees may apply. Nepal was not on the member list on this date. The target country must be confirmed before SNOMED CT is used beyond prototyping or shipped in a package.
+- **SNOMED CT licence (target country: India):** India is a [SNOMED International member](https://www.snomed.org/members/india). Use in India is free but needs an Affiliate Licence, issued through [NRCeS](https://nrces.in/faqs) on MLDS. Get it before SNOMED CT is used beyond prototyping or shipped in a package; other countries need their own check.
 - Only the code and system are sent. No answer, or an unsupported system, means **unverified**, never verified.
 - Production use needs a licensed or self-hosted server (for example Ontoserver).
 - RxNav moves to "RxNorm Tools" in early 2027; recheck the API address then.
