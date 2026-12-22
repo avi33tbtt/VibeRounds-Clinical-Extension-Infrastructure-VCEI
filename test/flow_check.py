@@ -19,7 +19,7 @@ def run(steps):
             def model(route):
                 prompt = route.request.post_data_json['messages'][1]['content']
                 calls.append(prompt)
-                reply = CARD if prompt.startswith('Context card') else MAP if prompt.startswith('Map') else FORM
+                reply = {'notes': ['Map GLU-F']} if prompt.startswith('Data summary') else CARD if prompt.startswith('Context card') else MAP if prompt.startswith('Map') else FORM
                 route.fulfill(json={'choices': [{'message': {'content': json.dumps(reply)}}]}, headers={'access-control-allow-origin': '*'})
             g.route('https://openrouter.ai/**', model)
             g.goto('http://127.0.0.1:3998/#settings')
@@ -56,6 +56,9 @@ def run(steps):
                 import glob
                 screen('Data (optional)'); g.set_input_files('#files', sorted(glob.glob('test/fixtures/synthetic/*'))); g.click('text=Load files')
                 g.wait_for_selector('text=14 records in memory.'); g.wait_for_selector('td:text("4548-4")'); g.wait_for_selector('text=MIXED UNITS'); g.wait_for_selector('h3:text("Pre-fill preview")'); g.wait_for_selector('td:text("no data")')
+                n = len(calls); assert g.locator('text=Send summary').is_disabled()
+                g.check('text=I have read this'); g.click('text=Send summary'); g.wait_for_selector('li:text("Map GLU-F")')
+                assert len(calls) == n + 1 and 'p1' not in calls[-1] and 'GLU-F' not in calls[-1]
             assert not errors, errors
             b.close()
     finally:

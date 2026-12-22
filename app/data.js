@@ -1,6 +1,8 @@
 import { importFiles, MAX_BYTES } from './import.js';
 import { profile, patientOf } from './profile.js';
 import { prefill } from './prefill.js';
+import { summarise, promptFor, sendSummary, needsReview, reviewKey, SMALL } from './summary.js';
+import { load as settings } from './settings.js';
 import { h, get, busy, onScreen } from './store.js';
 
 // Imported records live only in this variable. They are never stored, downloaded or published.
@@ -27,6 +29,28 @@ function prefillPreview() {
       .map(r => [r.text, r.filled ? `${r.value}${r.unit ? ` ${r.unit}` : ''}` : '', r.date ?? '', r.why ?? '']))])];
 }
 
+function llmSummary() {
+  const include = new Set(), status = h('p', { role: 'status' }), notes = h('ul');
+  const preview = h('textarea', { rows: 8, readOnly: true });
+  const agree = h('input', { type: 'checkbox' }), send = h('button', { textContent: 'Send summary', disabled: true });
+  const update = () => { preview.value = promptFor(summarise(data.resources, include)); agree.checked = false; send.disabled = true; };
+  agree.onchange = () => { send.disabled = !agree.checked; };
+  send.onclick = () => busy(send, status, async () => {
+    const answer = await sendSummary(settings(), preview.value);
+    notes.replaceChildren(...answer.notes.map(n => h('li', { textContent: n })));
+  });
+  const review = profile(data.resources).rows.filter(needsReview).map(r => {
+    const box = h('input', { type: 'checkbox' });
+    box.onchange = () => { box.checked ? include.add(reviewKey(r)) : include.delete(reviewKey(r)); update(); };
+    return h('label', {}, box, ` Include ${r.type}: ${r.code || r.display || '(blank)'}`);
+  });
+  update();
+  return [h('h3', { textContent: 'Ask the model about this data (optional)' }),
+    h('p', { textContent: `Only codes, units and counts are sent. Counts under ${SMALL} are hidden.` }),
+    ...(review.length ? [h('p', { textContent: 'Local codes and free text can identify people. Tick only those you have checked.' }), ...review] : []),
+    h('label', {}, 'Exactly what will be sent', preview), h('label', {}, agree, ' I have read this and agree to send it'), send, status, notes];
+}
+
 function summary() {
   const p = profile(data.resources);
   const units = r => Object.entries(r.units).map(([u, n]) => `${u} (${n})`).join(', ') + (Object.keys(r.units).length > 1 ? ' MIXED UNITS' : '');
@@ -44,7 +68,7 @@ onScreen('data', main => {
   const draw = () => out.replaceChildren(h('p', { textContent: `${data.resources.length} records in memory.` }),
     h('ul', {}, ...data.report.map(f => h('li', { textContent: f.ok
       ? `${f.name}: ${f.count} loaded${f.skipped ? `, ${f.skipped} skipped (${f.problems.join(' ')})` : ''}`
-      : `${f.name}: not loaded. ${f.problems[0]}` }))), ...(data.resources.length ? [...summary(), ...prefillPreview()] : []));
+      : `${f.name}: not loaded. ${f.problems[0]}` }))), ...(data.resources.length ? [...summary(), ...prefillPreview(), ...llmSummary()] : []));
   load.onclick = () => busy(load, status, async () => {
     if (!input.files.length) throw new Error('Choose files first.');
     Object.assign(data, await importFiles([...input.files])); draw();
