@@ -1,6 +1,7 @@
 import { askJson } from './llm.js';
 import { load } from './settings.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
+import { verify, keyOf } from './terminology.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
@@ -18,7 +19,7 @@ onScreen('form', main => {
     const save = () => { set(key, spec); set('questionnaire', compile(spec)); preview(); };
     const field = (label, target, name, props = {}) => {
       const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
-      input.onchange = () => { target[name] = input.value; save(); };
+      input.onchange = () => { target[name] = input.value; save(); if (name === 'code' || name === 'system') draw(spec); };
       return h('label', {}, label, input);
     };
     const button = (textContent, action) => {
@@ -26,6 +27,16 @@ onScreen('form', main => {
       b.onclick = () => { action(); save(); draw(spec); };
       return b;
     };
+    const codeStatus = x => {
+      const r = get('codes')?.[keyOf({ system: x.system ?? '', code: x.code ?? '' })];
+      return h('p', { textContent: r?.status === 'verified' ? `Code verified${r.display ? `: ${r.display}` : ''}` : r?.status === 'false' ? 'FALSE CODE: not found. Publishing is blocked.' : 'Code not verified. Publishing is blocked.' });
+    };
+    const check = h('button', { textContent: 'Verify codes' });
+    check.onclick = () => busy(check, status, async () => {
+      const results = get('codes') ?? {};
+      for (const g of spec.groups) for (const x of g.items) if (x.system?.trim() && x.code?.trim()) results[keyOf(x)] = await verify(x);
+      set('codes', results); draw(spec);
+    });
     const item = (g, x) => {
       const type = h('select', {}, ...TYPES.map(t => h('option', { textContent: t })));
       type.value = x.type;
@@ -39,12 +50,13 @@ onScreen('form', main => {
         ...(x.type === 'decimal' || x.type === 'integer' ? [field('Unit (UCUM)', x, 'unit')] : []),
         ...(x.type === 'choice' ? [choices] : []),
         field('Code system', x, 'system'), field('Code', x, 'code'),
+        ...(x.system?.trim() || x.code?.trim() ? [codeStatus(x)] : []),
         button('Remove', () => g.items.splice(g.items.indexOf(x), 1)));
     };
     save();
     out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
       h('h3', { textContent: 'Preview' }), frame,
-      h('h3', { textContent: 'Items' }), field('Form title', spec, 'title'),
+      h('h3', { textContent: 'Items' }), check, field('Form title', spec, 'title'),
       ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
         button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string' }))]));
   }

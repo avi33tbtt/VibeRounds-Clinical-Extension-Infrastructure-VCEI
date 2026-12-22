@@ -45,10 +45,17 @@ def run(steps):
                 g.locator('button:text("Remove")').last.click(); f.locator('text=Smoker').wait_for(state='detached')
                 g.click('text=Add question'); f.locator('text=New question').wait_for()
                 g.screenshot(path='/tmp/form.png', full_page=True)
+            if steps >= 5:
+                ok = lambda r: r.fulfill(json={'parameter': [{'name': 'result', 'valueBoolean': '0-0' not in r.request.url}]}, headers={'access-control-allow-origin': '*'})
+                g.route('https://tx.fhir.org/**', ok)
+                g.fill('fieldset >> nth=0 >> label:has-text("Code") >> nth=-1 >> input', '0-0'); g.keyboard.press('Tab')
+                g.click('text=Verify codes'); g.wait_for_selector('text=FALSE CODE')
+                screen('Package and publish'); g.click('text=Verify all codes'); g.wait_for_selector('text=Publishing is blocked')
+                g.wait_for_selector('text=0-0 is FALSE')
             assert not errors, errors
             b.close()
     finally:
         srv.terminate(); srv.wait()
     print('flow check OK, steps', steps)
 
-run(int(sys.argv[1]) if len(sys.argv) > 1 else 4)
+run(int(sys.argv[1]) if len(sys.argv) > 1 else 5)

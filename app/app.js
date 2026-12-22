@@ -2,6 +2,7 @@ import './settings.js';
 import './context.js';
 import './map.js';
 import './form.js';
+import './publish.js';
 // Hash-routed shell. A screen is [id, title, text, render?].
 const screens = [
   ['settings', 'Settings', 'Connect your AI model.'],
@@ -12,7 +13,7 @@ const screens = [
   ['rules', 'Rules', 'Rules are not built yet (P3).'],
   ['analytics', 'Analytics', 'Analytics export is not built yet (P4).'],
   ['test', 'Test', 'Testing is not built yet (P3).'],
-  ['publish', 'Package and publish', 'Packaging is not built yet (P4, P5).'],
+  ['publish', 'Package and publish', 'Publishing checks.'],
   ['library', 'Library', 'The library is not built yet.']
 ];
 const nav = document.querySelector('nav'), main = document.querySelector('main');
