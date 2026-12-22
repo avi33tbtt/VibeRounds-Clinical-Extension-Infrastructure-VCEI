@@ -22,7 +22,8 @@
       "type": "array",
       "items": {
         "type": "object", "additionalProperties": false, "required": ["when","level","message"],
-        "properties": { "when": { "type": "string" }, "level": { "enum": ["info","warning","critical"] }, "message": { "type": "string" } }
+        "properties": { "when": { "type": "string" }, "level": { "enum": ["info","warning","critical"] }, "message": { "type": "string" },
+          "evidence": { "$ref": "#/properties/evidence" } }
       }
     },
     "chart": { "enum": ["trend","none"] },

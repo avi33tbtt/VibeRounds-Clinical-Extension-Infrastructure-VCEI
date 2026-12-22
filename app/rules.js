@@ -12,11 +12,19 @@ export function expressionFor(rule) {
 
 function action(rule) {
   if (!LEVELS.includes(rule.level)) throw new Error(`Rule ${rule.id} needs a level.`);
-  return { id: rule.id, title: rule.title, description: rule.message, priority: PRIORITY[rule.level],
+  return { id: rule.id, title: rule.title, description: rule.message, textEquivalent: evidenceLabel(rule), priority: PRIORITY[rule.level],
+    ...(rule.evidence?.source?.trim() && { documentation: [{ type: 'citation', display: rule.evidence.source.trim() }] }),
     code: [{ coding: [{ system: rule.code.system, code: rule.code.code }] }],
     condition: [{ kind: 'applicability', expression: { language: 'text/fhirpath', expression: expressionFor(rule) } }],
     input: [{ type: 'Observation', codeFilter: [{ path: 'code', code: [rule.code] }],
       extension: [{ url: 'http://hl7.org/fhir/StructureDefinition/elementdefinition-allowedUnits', valueCodeableConcept: { coding: [{ system: UCUM, code: rule.unit }] } }] }] };
+}
+
+// Reviewed only with both a source and a named reviewer. Anything less is an LLM draft.
+export const DRAFT_LABEL = 'LLM draft, not reviewed';
+export function evidenceLabel(rule) {
+  const { source, reviewedBy } = rule.evidence ?? {};
+  return source?.trim() && reviewedBy?.trim() ? `Source: ${source.trim()}. Reviewed by ${reviewedBy.trim()}` : DRAFT_LABEL;
 }
 
 export function toPlanDefinition(rules, { id, title }) {
@@ -34,7 +42,7 @@ export function runRules(plan, observation, evaluate) {
     if (!(observation.code?.coding ?? []).some(c => sameCode(c, code))) return [];
     const want = a.input[0].extension[0].valueCodeableConcept.coding[0].code;
     const q = observation.valueQuantity, has = q?.code ?? q?.unit;
-    const base = { id: a.id, level: levelOf(a.priority), message: a.description };
+    const base = { id: a.id, level: levelOf(a.priority), message: a.description, evidence: a.textEquivalent ?? DRAFT_LABEL };
     if (typeof q?.value !== 'number') return [{ ...base, status: 'not-a-number' }];
     if (has !== want) return [{ ...base, status: 'unit-differs' }];
     const result = evaluate(observation, a.condition[0].expression.expression);
