@@ -1,5 +1,6 @@
 import { askJson } from './llm.js';
 import { load } from './settings.js';
+import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
 import { get, set, h, busy, onScreen } from './store.js';
@@ -12,7 +13,11 @@ onScreen('form', main => {
   const go = h('button', { textContent: get(key) ? 'Draft again (replaces edits)' : 'Draft this form' });
 
   const frame = h('iframe', { src: 'preview.html', title: 'Form preview' });
-  const preview = () => frame.contentWindow?.postMessage(get('questionnaire'), location.origin);
+  const charts = h('div');
+  const preview = () => {
+    frame.contentWindow?.postMessage(get('questionnaire'), location.origin);
+    charts.replaceChildren(...trends(get('questionnaire')));
+  };
   frame.onload = preview;
 
   function draw(spec) {
@@ -44,10 +49,13 @@ onScreen('form', main => {
       const options = { options: (x.options ?? []).join('\n') };
       const choices = field('Options, one per line', options, 'options', { rows: 3 });
       choices.addEventListener('change', () => { x.options = options.options.split('\n'); save(); });
+      const chartSelect = h('select', {}, h('option', { value: 'none', textContent: 'none' }), h('option', { value: 'trend', textContent: 'trend' }));
+      chartSelect.value = x.chart ?? 'none';
+      chartSelect.onchange = () => { x.chart = chartSelect.value; save(); };
       const question = field('Question', x, 'text');
       question.querySelector('input').setAttribute('aria-label', 'Question');
       return h('fieldset', {}, question, h('label', {}, 'Type', type),
-        ...(x.type === 'decimal' || x.type === 'integer' ? [field('Unit (UCUM)', x, 'unit')] : []),
+        ...(x.type === 'decimal' || x.type === 'integer' ? [field('Unit (UCUM)', x, 'unit'), h('label', {}, 'Chart', chartSelect)] : []),
         ...(x.type === 'choice' ? [choices] : []),
         field('Code system', x, 'system'), field('Code', x, 'code'),
         ...(x.system?.trim() || x.code?.trim() ? [codeStatus(x)] : []),
@@ -55,7 +63,7 @@ onScreen('form', main => {
     };
     save();
     out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
-      h('h3', { textContent: 'Preview' }), frame,
+      h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
       h('h3', { textContent: 'Items' }), check, field('Form title', spec, 'title'),
       ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
         button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string' }))]));

@@ -1,4 +1,5 @@
 // Turns the editable form spec into an SDC Questionnaire. The model never writes FHIR directly.
+import { CHART_URL } from './chart.js';
 const SDC = 'http://hl7.org/fhir/uv/sdc/StructureDefinition/';
 export const TYPES = ['decimal', 'integer', 'boolean', 'string', 'date', 'choice'];
 export const FORM = { type: 'object', required: ['title', 'groups'], properties: { title: { type: 'string' }, groups: { type: 'array', minItems: 1, items: {
@@ -24,6 +25,7 @@ function item(x) {
     const unit = x.unit?.trim();
     if (unit) extension.push({ url: 'http://hl7.org/fhir/StructureDefinition/questionnaire-unit', valueCoding: { system: 'http://unitsofmeasure.org', code: unit, display: unit } });
     if (out.code) extension.push({ url: `${SDC}sdc-questionnaire-observationExtract`, valueBoolean: true });
+    if (x.chart === 'trend') extension.push({ url: CHART_URL, valueCode: 'trend' });
     if (extension.length) out.extension = extension;
   }
   return out;
