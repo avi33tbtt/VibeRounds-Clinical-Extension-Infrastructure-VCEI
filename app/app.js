@@ -6,6 +6,7 @@ import './publish.js';
 import './data.js';
 import './rules-screen.js';
 import './dryrun-screen.js';
+import './analytics-screen.js';
 // Hash-routed shell. A screen is [id, title, text, render?].
 const screens = [
   ['settings', 'Settings', 'Connect your AI model.'],
@@ -14,7 +15,7 @@ const screens = [
   ['map', 'Map', 'Forms and analytics for the context.'],
   ['form', 'Form builder', 'Build and preview one form.'],
   ['rules', 'Rules', 'Alerts with their source and review status.'],
-  ['analytics', 'Analytics', 'Analytics export is not built yet (P4).'],
+  ['analytics', 'Analytics', 'What the apps can run.'],
   ['test', 'Test', 'Alert dry run on imported data.'],
   ['publish', 'Package and publish', 'Publishing checks.'],
   ['library', 'Library', 'The library is not built yet.']

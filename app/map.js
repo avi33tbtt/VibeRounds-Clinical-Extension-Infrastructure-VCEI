@@ -13,7 +13,7 @@ onScreen('map', main => {
   const go = h('button', { textContent: 'Draft map' });
   const draw = map => out.replaceChildren(...sections.flatMap(([id, title]) => [h('h3', { textContent: title }),
     h('ul', {}, ...map[id].map(e => {
-      if (!id.endsWith('Forms')) return h('li', { textContent: `${e.name}: ${e.reason} (export comes in P4)` });
+      if (!id.endsWith('Forms')) return h('li', { textContent: `${e.name}: ${e.reason} (not exportable unless listed under Analytics)` });
       const open = h('button', { textContent: e.name });
       open.onclick = () => { set('selected', { ...e, audience: id === 'emrForms' ? 'emr' : 'phr' }); location.hash = 'form'; };
       return h('li', {}, open, ` ${e.reason}`);
