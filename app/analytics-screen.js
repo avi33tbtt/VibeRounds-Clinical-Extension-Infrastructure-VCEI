@@ -1,6 +1,7 @@
 // Shows what the Case and Cohort apps can run today. Anything else is not available yet.
 import { REGISTRY } from './analytics-registry.js';
 import { exportCase, fromContext } from './export-case.js';
+import { exportCohort, jsonText } from './export-cohort.js';
 import { get, h, onScreen } from './store.js';
 
 onScreen('analytics', main => {
@@ -27,4 +28,23 @@ onScreen('analytics', main => {
     } catch (e) { status.textContent = e.message; }
   };
   main.append(h('h3', { textContent: 'Case pathway and profile' }), go, status, out);
+});
+
+onScreen('analytics', main => {
+  const status = h('p', { role: 'status' }), out = h('div');
+  const go = h('button', { textContent: 'Export cohort files' });
+  go.onclick = async () => {
+    out.replaceChildren(); status.textContent = '';
+    try {
+      const questionnaire = get('questionnaire'), context = get('context');
+      if (!context?.confirmed || !questionnaire) throw new Error('Confirm a context and draft a form first.');
+      const options = fromContext(context);
+      const { module, pack, skipped } = await exportCohort(questionnaire, { ...options, key: options.key.slice(0, 31).replace(/-$/, '') });
+      const link = (name, value) => h('li', {}, h('a', { textContent: name, download: name, href: URL.createObjectURL(new Blob([jsonText(value)], { type: 'application/json' })) }));
+      out.append(h('ul', {}, link(`modules-${module.key}.json`, module), link(`rules-${pack.id}.json`, pack)),
+        h('p', { textContent: 'Draft overview only. No thresholds or goals are included.' }),
+        ...skipped.map(s => h('p', { textContent: `Not exported: ${s.text} (${s.why}).` })));
+    } catch (e) { status.textContent = e.message; }
+  };
+  main.append(h('h3', { textContent: 'Cohort module and rule pack' }), go, status, out);
 });

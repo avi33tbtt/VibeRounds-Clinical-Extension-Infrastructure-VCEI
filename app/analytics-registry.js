@@ -233,6 +233,27 @@ export const REGISTRY = {
    "followup",
    "overlap"
   ],
-  "moduleSchema": "vibe-rounds-disease-module/1"
+  "labCodes": [
+   "10230-1",
+   "13457-7",
+   "18262-6",
+   "19926-5",
+   "20150-9",
+   "2160-0",
+   "26449-9",
+   "2823-3",
+   "2951-2",
+   "33762-6",
+   "33914-3",
+   "38483-4",
+   "4548-4",
+   "59408-5",
+   "62238-1",
+   "8462-4",
+   "8480-6",
+   "9318-7"
+  ],
+  "moduleSchema": "vibe-rounds-disease-module/2",
+  "packSchema": "vibe-cohort-rules/1"
  }
 };

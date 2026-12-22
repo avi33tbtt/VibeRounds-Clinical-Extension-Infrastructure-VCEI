@@ -39,6 +39,18 @@
    "role": "case",
    "sha256": "df477e5a68f2c06f2bca12eef0ea2898abee19fe9db6df99b0d1e0c7527a4687",
    "bytes": 6443
+  },
+  {
+   "path": "cohort/module.json",
+   "role": "cohort",
+   "sha256": "630f5789e8d7d8979dfca1e1e66c50857d0545724d5fd4331a3a5b665ed67930",
+   "bytes": 1214
+  },
+  {
+   "path": "cohort/rules.json",
+   "role": "cohort",
+   "sha256": "2a806687495b110a0aec79da6b42d6d1d19c1c18435a485391aeb4ed467e7247",
+   "bytes": 370
   }
  ]
 }
