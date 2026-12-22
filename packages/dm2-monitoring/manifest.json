@@ -27,6 +27,18 @@
    "role": "test",
    "sha256": "877399da5c74d7a9e7d7044d971644c48a7074f9f2519fc30eb5f919b8732a33",
    "bytes": 975
+  },
+  {
+   "path": "case/pathway.json",
+   "role": "case",
+   "sha256": "e23f036e642510f6df28dec7bf39e4bedbea43784f924a898780a325c5e35389",
+   "bytes": 1599
+  },
+  {
+   "path": "case/profile.json",
+   "role": "case",
+   "sha256": "df477e5a68f2c06f2bca12eef0ea2898abee19fe9db6df99b0d1e0c7527a4687",
+   "bytes": 6443
   }
  ]
 }
