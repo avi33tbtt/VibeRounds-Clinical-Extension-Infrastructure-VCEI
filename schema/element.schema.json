@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contextual element",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id","context","code","fhir","audience","importance","rules","evidence","codeVerified"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+    "context": { "$ref": "#/$defs/coding" },
+    "code": { "$ref": "#/$defs/coding" },
+    "fhir": {
+      "type": "object", "additionalProperties": false, "required": ["resource","type"],
+      "properties": {
+        "resource": { "type": "string" },
+        "type": { "enum": ["decimal","integer","boolean","choice","string","date","dateTime","quantity"] },
+        "unit": { "type": "string" }
+      }
+    },
+    "audience": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["emr","phr"] } },
+    "importance": { "enum": ["critical","important","routine"] },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["when","level","message"],
+        "properties": { "when": { "type": "string" }, "level": { "enum": ["info","warning","critical"] }, "message": { "type": "string" } }
+      }
+    },
+    "chart": { "enum": ["trend","none"] },
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["source","origin","reviewedBy"],
+      "properties": { "source": { "type": ["string","null"] }, "origin": { "enum": ["llm-draft","human"] }, "reviewedBy": { "type": ["string","null"] } }
+    },
+    "codeVerified": { "type": "boolean" }
+  },
+  "$defs": {
+    "coding": {
+      "type": "object", "additionalProperties": false, "required": ["system","code"],
+      "properties": { "system": { "type": "string", "format": "uri" }, "code": { "type": "string", "minLength": 1 }, "display": { "type": "string" } }
+    }
+  }
+}

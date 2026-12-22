@@ -1,0 +1,12 @@
+{
+  "id": "dm2.hba1c",
+  "context": { "system": "http://snomed.info/sct", "code": "44054006" },
+  "code": { "system": "http://loinc.org", "code": "4548-4", "display": "HbA1c" },
+  "fhir": { "resource": "Observation", "type": "decimal", "unit": "%" },
+  "audience": ["emr"],
+  "importance": "critical",
+  "rules": [{ "when": "value >= 9", "level": "warning", "message": "Above demo threshold" }],
+  "chart": "trend",
+  "evidence": { "source": null, "origin": "llm-draft", "reviewedBy": null },
+  "codeVerified": false
+}
