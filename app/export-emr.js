@@ -63,6 +63,7 @@ export function toEmrForm({ questionnaire: q, id, version = q?.version ?? '0.1.0
     if (item.type === 'choice') {
       const options = [];
       for (const o of item.answerOption ?? []) {
+        for (const key of Object.keys(o)) if (!['valueString', 'valueCoding'].includes(key)) dropped.push(`${at}: the option setting "${key}" is not carried over.`);
         const c = o.valueCoding;
         const value = o.valueString ?? c?.code;
         if (!value) dropped.push(`${at}: an option that is not text or a code is left out.`);
@@ -101,7 +102,9 @@ export function toEmrForm({ questionnaire: q, id, version = q?.version ?? '0.1.0
     const fields = [];
     walk([item], fields, 0);
     if (fields.length) sections.push({ id: unique(slug(item.linkId, 'section'), sectionIds), title: item.text || 'Group', fields });
+    else dropped.push(`Group "${item.text}": left out, it has no question that can be carried over.`);
   }
+  if (loose.length && sections.length) dropped.push('Questions outside a group are moved to a "General" section at the end.');
   if (loose.length) sections.push({ id: unique('general', sectionIds), title: 'General', fields: loose });
   if (!sections.length) throw new Error('No question can be carried over to the EMR.');
 

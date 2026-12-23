@@ -1,7 +1,7 @@
 # Status
 
 **Current phase:** P10  
-**Next task:** P10.3  
+**Next task:** P10.4  
 **Blocked:** none
 
 | Phase | Title | Done |
@@ -14,6 +14,6 @@
 | [P5](P5.md) | Publish by pull request | 4/4 |
 | [P6](P6.md) | Multimorbidity and medicine context | 4/4 |
 | [P7](P7.md) | Whole-patient context | 3/3 |
-| [P10](P10.md) | EMR form export | 2/5 |
+| [P10](P10.md) | EMR form export | 3/5 |
 
 P8 (Form Engine) was removed. P9 (CIP) moved to [Vibe-Rounds---CIP](https://github.com/avi33tbtt/Vibe-Rounds---CIP).

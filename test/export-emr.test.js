@@ -33,3 +33,23 @@ test('a Studio draft keeps audience, choices, skip logic and trend charts', () =
   assert.deepEqual([often.audience, often.showWhen, often.options[1].value], [['emr', 'phr'], { field: 'q1', op: '=', value: true }, 'weekly']);
   assert.deepEqual([weight.unit, weight.chart], ['kg', 'trend']);
 });
+
+test('everything that cannot be carried over is reported', () => {
+  const questionnaire = { resourceType: 'Questionnaire', title: 'Odd', purpose: 'x', item: [
+    { linkId: 'g1', text: 'Outer', type: 'group', extension: [], item: [
+      { linkId: 'g2', text: 'Inner', type: 'group', item: [{ linkId: 'a', text: 'Count', type: 'integer', required: true, code: [{ system: 's', code: '1' }, { system: 's', code: '2' }] }] },
+      { linkId: 'b', text: 'Photo', type: 'attachment' },
+      { linkId: 'c', text: 'Score', type: 'decimal', extension: [{ url: 'x/sdc-questionnaire-calculatedExpression', valueExpression: { expression: '1 + 1' } }] },
+      { linkId: 'd', text: 'Later', type: 'string', enableWhen: [{ question: 'b', operator: 'exists', answerBoolean: true }] },
+      { linkId: 'e', text: 'Pick', type: 'choice', answerOption: [{ valueString: 'x', initialSelected: true }] }] },
+    { linkId: 'g3', text: 'Empty', type: 'group', item: [] }, { linkId: 'f', text: 'Loose', type: 'string' }] };
+  const rules = [{ title: 'No home', code: { system: 's', code: '9' }, unit: '%', op: '>', value: 1, level: 'info', message: 'm' },
+    { title: 'Wrong unit', code: { system: 's', code: '1' }, unit: '%', op: '>', value: 1, level: 'info', message: 'm' }];
+  const { form, dropped } = toEmrForm({ questionnaire, id: 'odd', rules, contexts: [{ display: 'Some disease' }] });
+  assert.ok(valid(form), JSON.stringify(valid.errors));
+  assert.deepEqual(fields(form).map(f => f.id), ['a', 'd', 'e', 'f']);
+  for (const part of ['"purpose"', 'Some disease', 'Group "Outer": "extension"', 'nested groups', '"required"', 'first of 2 codes',
+    '"attachment"', 'only the BMI', 'always shown', 'initialSelected', 'Group "Empty"', 'moved to a', 'No home', 'Wrong unit']) {
+    assert.ok(dropped.some(d => d.includes(part)), `${part} is not reported: ${dropped.join(' | ')}`);
+  }
+});
