@@ -28,9 +28,9 @@ Studio's internal record. It compiles to FHIR; it is not a new exchange standard
 | Save new data as records | SDC `$extract` (start with observation-based) |
 | Value lists | `ValueSet`, `ConceptMap` |
 | Alerts and recommendations | `PlanDefinition` + FHIRPath conditions; CQL later if needed |
-| Live decision support in an EMR | CDS Hooks service, hosted by the Form Engine (a static page cannot host one) |
+| Live decision support in an EMR | CDS Hooks service, hosted by the adopting EMR (a static page cannot host one) |
 | Case analytics | Marketplace `fhir/case/` pathway and profile |
 | Cohort analytics | Marketplace `fhir/cohort/modules/` module and rule pack |
 | Tests | Synthetic patients and expected results |
 
-A `Questionnaire` alone does not carry all alerts, and many EMRs do not support SDC natively. That is why the package has separate rules and why the Form Engine is needed.
+A `Questionnaire` alone does not carry all alerts, and many EMRs do not support SDC natively. That is why the package has separate rules. See [SDC handoff](08-sdc-handoff.md).

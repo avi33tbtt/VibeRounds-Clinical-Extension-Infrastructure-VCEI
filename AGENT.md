@@ -9,6 +9,6 @@ Load as little as possible.
 5. Check it against "Done when". Mark `[x]` only if it was really checked; use `[!]` for blocked and say why.
 6. Add one line under Notes, update `tracker/STATUS.md`, commit with the task ID (e.g. `P0.1: repo layout`).
 
-Rules: synthetic data only; never commit keys, tokens or patient data; keep each doc file under about 100 lines and split it if it grows. P8 and P9 code lives in new repos; track it here.
+Rules: synthetic data only; never commit keys, tokens or patient data; keep each doc file under about 100 lines and split it if it grows. P8 is removed. P9 code lives in a new repo; track it here.
 
 Prompt to use: "Follow AGENT.md and do the next task."

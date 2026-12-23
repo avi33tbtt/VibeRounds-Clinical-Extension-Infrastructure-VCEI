@@ -9,9 +9,11 @@ Defaults are **proposed**, not accepted, until the owner confirms. Record accept
 | Units | Choose per context card (mg/dL or mmol/L) |
 | Renderer | Trial both, pick in P0 |
 | Who reviews clinical content | Named clinician before anything leaves `draft` |
-| Form Engine repo name | `VibeRounds-Form-Engine` |
 
 ## Accepted
+
+- 2026-12-23 **Form Engine (P8) removed** (owner). VCEI ships FHIR SDC packages; developers implement them in their own EMR.
+- 2026-12-23 **Own Contextual EMR** (owner), in a separate repo. It imports `vcei-form/1` JSON, not FHIR SDC.
 
 - 2026-12-23 Default code systems (set by the owner): **LOINC** for lab tests, **RxNorm** for medicines, **SNOMED CT** for everything else. Changeable per browser under Settings. Existing codes are not rewritten.
 
