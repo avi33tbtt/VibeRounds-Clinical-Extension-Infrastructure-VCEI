@@ -11,8 +11,9 @@ A **Clinical Intelligence Studio**. The user gives a clinical context. An LLM pr
 | Project | Repo | State | Job |
 |---|---|---|---|
 | Studio (VCEI) | this repo | built (P0 to P7) | Context exploration, LLM authoring, forms and modules, download and publish |
-| Contextual EMR | [Vibe-Rounds-Contextual-EMR](https://github.com/avi33tbtt/Vibe-Rounds-Contextual-EMR) | planned | Own EMR and PHR app; imports `vcei-form/1`, feeds the analytics apps |
-| CIP | new repo | to build, later | Chat apps to EMR/PHR, conversational data entry |
+| Contextual EMR | [Vibe-Rounds-Contextual-EMR](https://github.com/avi33tbtt/Vibe-Rounds-Contextual-EMR) | planned | Own EMR and PHR app; imports `vcei-form/1`, exports FHIR files |
+| PHR | [Vibe-Rounds---PHR](https://github.com/avi33tbtt/Vibe-Rounds---PHR) | later | Patient data entry through the EMR patient API |
+| CIP | [Vibe-Rounds---CIP](https://github.com/avi33tbtt/Vibe-Rounds---CIP) | later | Chat data entry through the same API |
 | Case Analytics | [VibeRounds-Case-Based-Clinical-Analytics-App](https://github.com/avi33tbtt/VibeRounds-Case-Based-Clinical-Analytics-App) | exists | Individual patient intelligence |
 | Cohort Analytics | [VibeRounds-Clinical-Analytics-App](https://github.com/avi33tbtt/VibeRounds-Clinical-Analytics-App) | exists | Cohort intelligence |
 | Marketplace | [Vibe-Rounds---Marketplace](https://github.com/avi33tbtt/Vibe-Rounds---Marketplace) | exists | Distribution, versioning, validation, installation |
@@ -22,7 +23,7 @@ Deleted projects (VCF, VCC-FHIR, EMR) are not dependencies. This is a fresh buil
 ```
  context -> Studio (browser + OpenRouter) -> package
    |-- FHIR SDC files --> developers implement them in their own EMR
-   |-- vcei-form/1 ----> Contextual EMR + PHR --> fhir_*_emr --> Case / Cohort / Patterns apps
+   |-- vcei-form/1 ----> Contextual EMR --> FHIR export --> import into Case / Cohort / Patterns
    |-- Marketplace ----> Case app, Cohort app, Contextual EMR
-                         chat apps <-> CIP (later) <-> EMR / PHR
+                         PHR, CIP (later) <--> Contextual EMR
 ```

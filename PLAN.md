@@ -2,7 +2,7 @@
 
 **Prototype, synthetic data only, not for clinical use.** Nothing has been clinically reviewed.
 
-The Studio is built (`app/`, run with `npm start`; tests with `npm test`). Phases P0 to P7 are done. The Form Engine (P8) is **removed** (2026-12-23). CIP (P9) and EMR form export (P10) are not started. Current state: [tracker/STATUS.md](tracker/STATUS.md) (still lists P8; to be updated with the tracker files).
+The Studio is built (`app/`, run with `npm start`; tests with `npm test`). Phases P0 to P7 are done. The Form Engine (P8) is **removed** (2026-12-23). CIP (P9) moved to its own repo. EMR form export (P10) is not started. Current state: [tracker/STATUS.md](tracker/STATUS.md) (still lists P8; to be updated with the tracker files).
 
 Open only the file you need. To do tasks, start with [AGENT.md](AGENT.md).
 

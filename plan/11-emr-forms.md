@@ -1,7 +1,7 @@
 # EMR form export (P10)
 
 For the [Contextual EMR](https://github.com/avi33tbtt/Vibe-Rounds-Contextual-EMR). The format is defined in
-section 4 of its `PLAN.md`. FHIR SDC export stays as it is, for other developers.
+its `plan/03-form-format.md`. FHIR SDC export stays as it is, for other developers.
 
 Tasks:
 

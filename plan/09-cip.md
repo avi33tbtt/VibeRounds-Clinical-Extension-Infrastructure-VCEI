@@ -1,5 +1,5 @@
 # CIP
 
-## CIP (separate repo, later)
-
-Chat adapter, patient and clinician identity, consent, and audit. Chat text maps to a `QuestionnaireResponse` for the same forms. The person **confirms before anything is saved**. Check each chat app's terms and privacy law before sending health data through it.
+Moved to its own repo: [Vibe-Rounds---CIP](https://github.com/avi33tbtt/Vibe-Rounds---CIP) (later). Its
+`PLAN.md` replaces the earlier note here. It sends values to the Contextual EMR patient API, not as
+`QuestionnaireResponse`, and the person still confirms before anything is saved.
