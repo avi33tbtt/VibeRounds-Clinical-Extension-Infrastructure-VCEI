@@ -7,6 +7,7 @@ import './combine-screen.js';
 import './medicines-screen.js';
 import './publish.js';
 import './download.js';
+import './download-emr.js';
 import './data.js';
 import './patient-screen.js';
 import './rules-screen.js';
