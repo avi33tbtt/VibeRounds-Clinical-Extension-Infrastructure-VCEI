@@ -12,3 +12,5 @@ Load as little as possible.
 Rules: synthetic data only; never commit keys, tokens or patient data; keep each doc file under about 100 lines and split it if it grows. P8 is removed. CIP (P9) is planned and tracked in its own repo.
 
 Prompt to use: "Follow AGENT.md and do the next task."
+
+- Terminology: build on demo codes or codes from the data. The owner adds real files later; keep a loader path for them, never commit them, and never guess a code.
