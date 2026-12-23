@@ -1,8 +1,8 @@
 # Status
 
-**Current phase:** P8  
-**Next task:** P8.1  
-**Blocked:** none
+**Current phase:** P10  
+**Next task:** P10.1  
+**Blocked:** P10.1 waits for EMR E0.3 (the form schema)
 
 | Phase | Title | Done |
 |---|---|---|
@@ -14,5 +14,6 @@
 | [P5](P5.md) | Publish by pull request | 4/4 |
 | [P6](P6.md) | Multimorbidity and medicine context | 4/4 |
 | [P7](P7.md) | Whole-patient context | 3/3 |
-| [P8](P8.md) | Form Engine MVP (new repo) | 0/6 |
-| [P9](P9.md) | CIP (new repo) | 0/4 |
+| [P10](P10.md) | EMR form export | 0/5 |
+
+P8 (Form Engine) was removed. P9 (CIP) moved to [Vibe-Rounds---CIP](https://github.com/avi33tbtt/Vibe-Rounds---CIP).
