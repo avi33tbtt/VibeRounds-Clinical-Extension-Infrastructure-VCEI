@@ -1,8 +1,11 @@
-// Download of the draft as an EMR form file, with the list of what was left out.
+// Download or publish the draft as an EMR form file, with the list of what was left out.
 import { toEmrForm } from './export-emr.js';
 import { fromContext } from './export-case.js';
+import { openEmrPullRequest, emrCodes } from './emr-pr.js';
+import { MARKETPLACE } from './github-pr.js';
+import { blockers, verify, keyOf } from './terminology.js';
 import { jsonText } from './export-cohort.js';
-import { get, h, onScreen } from './store.js';
+import { get, set, h, busy, onScreen } from './store.js';
 
 export function draftEmrForm() {
   const context = get('context');
@@ -30,4 +33,23 @@ onScreen('publish', main => {
     } catch (e) { status.textContent = e.message; }
   };
   main.append(h('h3', { textContent: 'Download EMR form' }), go, status, out);
+
+  // The token stays in this input only. It is never stored.
+  const token = h('input', { id: 'emr-token', type: 'password', autocomplete: 'off' });
+  const open = h('button', { textContent: 'Publish EMR form' });
+  const said = h('p', { role: 'status' }), result = h('div');
+  open.onclick = () => busy(open, said, async () => {
+    result.replaceChildren();
+    const { form, dropped } = draftEmrForm();
+    const codes = emrCodes(form), results = get('codes') ?? {};
+    for (const c of codes) if (results[keyOf(c)]?.status !== 'verified') results[keyOf(c)] = await verify(c);
+    set('codes', results);
+    const bad = blockers(codes, results);
+    if (!codes.length || bad.length) throw new Error(bad.length ? `Publishing is blocked, codes not verified: ${bad.map(c => c.code).join(', ')}.` : 'Publishing is blocked: the form has no codes to verify.');
+    const pr = await openEmrPullRequest({ token: token.value, repo: MARKETPLACE, form });
+    token.value = '';
+    result.append(h('a', { href: pr.url, textContent: `Pull request #${pr.number}`, target: '_blank', rel: 'noopener noreferrer' }), ...droppedList(dropped));
+  });
+  main.append(h('h3', { textContent: 'Publish EMR form as a pull request' }),
+    h('label', { htmlFor: 'emr-token', textContent: 'Your fine-grained GitHub token (Contents and Pull requests: write)' }), token, open, said, result);
 });
