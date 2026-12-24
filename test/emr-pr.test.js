@@ -27,3 +27,21 @@ test('a published version is not replaced', async () => {
   await assert.rejects(openEmrPullRequest({ token: 't', repo: 'o/r', form }, stub(calls, manifest)), /new version/);
   assert.ok(!calls.some(c => c.body));
 });
+
+test('picked analytics are published and linked to the form version in emr/links.json', async () => {
+  const calls = [], item = { id: 'bp-trend', scope: 'case', title: 'BP trend', status: 'ready', runsAs: ['lab-trends'] };
+  const files = { 'emr/manifest.json': { format: 'vcei-emr-manifest/1', files: [] }, 'fhir/manifest.json': { files: [] }, 'catalog.json': {} };
+  const fetcher = async (url, init) => {
+    const at = url.split('/repos/o/r')[1], name = at.startsWith('/contents/') && at.slice(10).split('?')[0];
+    calls.push({ at, body: init.body && JSON.parse(init.body) });
+    if (name && !files[name]) return { ok: false, status: 404 };
+    const reply = name ? { content: Buffer.from(JSON.stringify(files[name])).toString('base64') }
+      : at.startsWith('/git/ref/') ? { object: { sha: 'h' } } : at === '/git/commits/h' ? { tree: { sha: 't' } } : { sha: 'n', number: 4, html_url: 'u' };
+    return { ok: true, status: 200, json: async () => reply };
+  };
+  await openEmrPullRequest({ token: 't', repo: 'o/r', form, analytics: [item] }, fetcher);
+  const tree = calls.find(c => c.at === '/git/trees').body.tree;
+  assert.deepEqual(JSON.parse(tree.find(e => e.path === 'emr/links.json').content).forms,
+    [{ id: 'x', version: '0.1.0', analytics: ['fhir/analytics/case-bp-trend.json'] }]);
+  assert.equal(tree.length, 6);
+});

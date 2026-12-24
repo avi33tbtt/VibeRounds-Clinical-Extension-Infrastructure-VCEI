@@ -84,7 +84,7 @@ TRACKER
 [x] T7  Marketplace: CONTRACT.md for any app (fetch, verify, run); fix README.
 [!] T8  Case + Cohort: way A, list and run a published analytic; test.
 [!] T9  Case + Cohort: way B, pick form, run linked analytics; test.
-[!] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
+[x] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
         (needs a Contextual EMR format change; ask owner).
 [!] T11 End to end with hypertension: create, publish, merge, run A and B.
 
@@ -109,3 +109,4 @@ LOG
 - 2026-12-25 T9: screens already existed (Case C3, Cohort D2); form tests pass. Blocked: same, linked analytics not run against a database.
 - 2026-12-25 T10: blocked: needs the owner's yes/no on changing the Contextual EMR format.
 - 2026-12-25 T11: blocked: needs a published pull request merged by the owner and apps running with a database.
+- 2026-12-25 T10: owner said yes. EMR publish links picked analytics in emr/links.json; form format unchanged; Marketplace checks it. Tested against a fake GitHub, not clicked in a browser, no real pull request. Form-drafted analytics are not carried (they need a pathway or module); Case/Cohort do not yet group them under the EMR form name.

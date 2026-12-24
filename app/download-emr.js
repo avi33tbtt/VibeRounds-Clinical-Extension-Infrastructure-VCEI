@@ -5,6 +5,7 @@ import { openEmrPullRequest, emrCodes } from './emr-pr.js';
 import { MARKETPLACE } from './github-pr.js';
 import { blockers, verify, keyOf } from './terminology.js';
 import { jsonText } from './export-cohort.js';
+import { publishable } from './publish-analytics.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 export function draftEmrForm() {
@@ -46,7 +47,7 @@ onScreen('analytics', main => {
     set('codes', results);
     const bad = blockers(codes, results);
     if (!codes.length || bad.length) throw new Error(bad.length ? `Publishing is blocked, codes not verified: ${bad.map(c => c.code).join(', ')}.` : 'Publishing is blocked: the form has no codes to verify.');
-    const pr = await openEmrPullRequest({ token: token.value, repo: MARKETPLACE, form });
+    const pr = await openEmrPullRequest({ token: token.value, repo: MARKETPLACE, form, analytics: publishable(get('items')) });
     token.value = '';
     result.append(h('a', { href: pr.url, textContent: `Pull request #${pr.number}`, target: '_blank', rel: 'noopener noreferrer' }), ...droppedList(dropped));
   });

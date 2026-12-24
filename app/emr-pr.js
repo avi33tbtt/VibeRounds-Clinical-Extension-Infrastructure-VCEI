@@ -2,12 +2,13 @@
 // It only ever creates a new branch and a PR: the base branch is read, never written.
 import { sha256, jsonText } from './export-cohort.js';
 import { MARKETPLACE } from './github-pr.js';
+import { analyticRecord, catalogEntry } from './publish-analytics.js';
 
 export const emrCodes = form => [...form.contexts.map(c => ({ ...c, where: 'Context' })),
   ...form.sections.flatMap(s => s.fields).flatMap(f => [...(f.code ? [{ ...f.code, where: f.label }] : []),
     ...(f.options ?? []).filter(o => o.code).map(o => ({ ...o.code, where: `${f.label}: ${o.label}` }))])];
 
-export async function openEmrPullRequest({ token, repo = MARKETPLACE, form, note = '', base = 'main' }, fetcher = fetch) {
+export async function openEmrPullRequest({ token, repo = MARKETPLACE, form, analytics = [], note = '', base = 'main' }, fetcher = fetch) {
   if (!token?.trim()) throw new Error('Enter a GitHub token.');
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('Name the repository as owner/name.');
   if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(form.id) || !/^\d+\.\d+\.\d+$/.test(form.version)) throw new Error('The form id or version is not safe to use as a file name.');
@@ -34,7 +35,28 @@ export async function openEmrPullRequest({ token, repo = MARKETPLACE, form, note
   manifest.files = [...manifest.files, entry].sort((a, b) => a.path.localeCompare(b.path));
 
   const change = (at, content) => ({ path: at, mode: '100644', type: 'blob', content });
-  const newTree = await api('/git/trees', { base_tree: tree, tree: [change(path, text), change('emr/manifest.json', jsonText(manifest))] });
+  const files = [change(path, text), change('emr/manifest.json', jsonText(manifest))];
+
+  // Links live beside the forms, in emr/links.json, so the form format the EMR reads does not change.
+  if (analytics.length) {
+    const read = async (at, missing) => {
+      const b = await api(`/contents/${at}?ref=${head}`, null, missing);
+      return b && JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
+    };
+    const main = await read('fhir/manifest.json'), catalog = await read('catalog.json');
+    const links = await read('emr/links.json', true) ?? { format: 'vcei-emr-links/1', forms: [] };
+    const paths = [];
+    for (const item of analytics) {
+      const record = analyticRecord(item), at = `fhir/analytics/${record.scope}-${record.id}.json`, body = jsonText(record);
+      paths.push(at);
+      files.push(change(at, body));
+      main.files = [...main.files.filter(f => f.path !== at), { path: at, role: 'analytic', sha256: await sha256(body), bytes: new TextEncoder().encode(body).length }];
+      catalog.analytics = [...(catalog.analytics ?? []).filter(e => e.path !== at), catalogEntry(at, record)].sort((a, b) => a.path.localeCompare(b.path));
+    }
+    links.forms = [...links.forms, { id: form.id, version: form.version, analytics: paths }];
+    files.push(change('emr/links.json', jsonText(links)), change('fhir/manifest.json', jsonText(main)), change('catalog.json', `${JSON.stringify(catalog, null, 1)}\n`));
+  }
+  const newTree = await api('/git/trees', { base_tree: tree, tree: files });
   const title = `VCEI: draft EMR form ${form.id} ${form.version}`;
   const commit = await api('/git/commits', { message: title, tree: newTree.sha, parents: [head] });
   const branch = `vcei/emr-${form.id}-${Date.now()}`;
