@@ -18,6 +18,6 @@ onScreen('publish', main => {
     } catch (e) { notes.replaceChildren(h('p', { textContent: e.message })); }
   };
   for (const c of [cases, ...parts, cohort]) c.input.onchange = save;
-  main.append(h('h3', { textContent: 'Connected analytics' }), h('p', {}, cases.label), h('div', {}, ...parts.map(p => h('p', {}, p.label))), h('p', {}, cohort.label), notes);
+  main.append(h('h3', { textContent: 'Connected analytics' }), h('div', {}, cases.label), h('div', {}, ...parts.map(p => h('div', {}, p.label))), h('div', {}, cohort.label), notes);
   save();
 });
