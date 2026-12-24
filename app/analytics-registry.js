@@ -2,7 +2,7 @@
 export const REGISTRY = {
  "case": {
   "repo": "avi33tbtt/VibeRounds-Case-Based-Clinical-Analytics-App",
-  "commit": "785b4ea3b5d4f688431936c93d99e7e860523196",
+  "commit": "87d9d21dcd88509d68d2e3de60cf78fd50289514",
   "analytics": [
    {
     "id": "case-snapshot",
@@ -221,7 +221,7 @@ export const REGISTRY = {
  },
  "cohort": {
   "repo": "avi33tbtt/VibeRounds-Clinical-Analytics-App",
-  "commit": "dc17af2068235e37508402c31faf7227f0694f23",
+  "commit": "777cce8fd6c5f9701b87c865c61fd1ffd1dc7fa6",
   "analytics": [
    "overview",
    "control",
