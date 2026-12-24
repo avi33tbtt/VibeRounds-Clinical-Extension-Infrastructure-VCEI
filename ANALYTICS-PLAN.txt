@@ -82,7 +82,7 @@ TRACKER
 [x] T6  VCEI + Marketplace: publish analytics with or without a form; update
         catalog.json and manifest in the same pull request; CI checks links.
 [x] T7  Marketplace: CONTRACT.md for any app (fetch, verify, run); fix README.
-[!] T8  Case + Cohort: way A, list and run a published analytic; test.
+[x] T8  Case + Cohort: way A, list and run a published analytic; test.
 [!] T9  Case + Cohort: way B, pick form, run linked analytics; test.
 [x] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
         (needs a Contextual EMR format change; ask owner).
@@ -110,3 +110,5 @@ LOG
 - 2026-12-25 T10: blocked: needs the owner's yes/no on changing the Contextual EMR format.
 - 2026-12-25 T11: blocked: needs a published pull request merged by the owner and apps running with a database.
 - 2026-12-25 T10: owner said yes. EMR publish links picked analytics in emr/links.json; form format unchanged; Marketplace checks it. Tested against a fake GitHub, not clicked in a browser, no real pull request. Form-drafted analytics are not carried (they need a pathway or module); Case/Cohort do not yet group them under the EMR form name.
+- 2026-12-25 T8: run against Postgres with synthetic hypertension data (5 patients) through the apps' API: Case listed and ran the published BP trend (V2), Cohort listed it and htn_control ran (V4). Fixed a recursion crash in Case. Not clicked in a browser.
+- 2026-12-25 T11: Marketplace pull request #7 opened (EMR form + 2 analytics); CI scripts pass on its branch. Way A run from that branch. Still blocked: owner merge; way B not run (T9).
