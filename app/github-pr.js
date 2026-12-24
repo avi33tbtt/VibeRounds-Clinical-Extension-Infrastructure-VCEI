@@ -6,6 +6,11 @@ import { assertNoRecords } from './package-build.js';
 export const MARKETPLACE = 'avi33tbtt/Vibe-Rounds---Marketplace';
 const ROLES = { questionnaire: 'form', rules: 'form-rules' }; // fhir/forms holds only these
 const bytes = text => new TextEncoder().encode(text).length;
+// Connected analytics go where the apps already install them.
+const linked = links => [
+  ...(links?.case ? [['case/pathway.json', `fhir/case/pathways/${links.case.pathway}.json`, 'template'], ['case/profile.json', `fhir/case/profiles/${links.case.profile}.json`, 'profile']] : []),
+  ...(links?.cohort ? [['cohort/module.json', `fhir/cohort/modules/${links.cohort.module}.json`, 'disease-module'], ['cohort/rules.json', `fhir/cohort/modules/rules/${links.cohort.module}.rules.json`, 'disease-rules']] : [])
+];
 
 export async function openPullRequest({ token, repo = MARKETPLACE, manifest, files, base = 'main' }, fetcher = fetch) {
   if (!token?.trim()) throw new Error('Enter a GitHub token.');
@@ -31,12 +36,21 @@ export async function openPullRequest({ token, repo = MARKETPLACE, manifest, fil
   chosen.forEach(([path, text]) => assertNoRecords(JSON.parse(text), path));
   chosen.push(['manifest.json', jsonText({ ...manifest, files: listed }), 'form-package']);
 
-  const entries = await Promise.all(chosen.map(async ([name, text, role]) => ({ path: `${dir}/${name}`, role, sha256: await sha256(text), bytes: bytes(text) })));
+  const all = chosen.map(([name, text, role]) => [`${dir}/${name}`, text, role]);
+  for (const [from, to, role] of linked(manifest.links)) {
+    const text = files.find(([p]) => p === from)?.[1];
+    if (!text) throw new Error(`The package links ${from} but does not hold it.`);
+    // Only VCEI's own keys: a publish must never replace a built-in disease.
+    if (!/^fhir\/.*\/vcei-[a-z0-9-]+(\.rules)?\.json$/.test(to)) throw new Error('Connected analytics need a key that starts with vcei-.');
+    assertNoRecords(JSON.parse(text), from);
+    all.push([to, text, role]);
+  }
+  const entries = await Promise.all(all.map(async ([path, text, role]) => ({ path, role, sha256: await sha256(text), bytes: bytes(text) })));
   const old = main.files.filter(f => f.path.startsWith(`${dir}/`)).map(f => f.path);
-  main.files = [...main.files.filter(f => !old.includes(f.path)), ...entries];
+  main.files = [...main.files.filter(f => !old.includes(f.path) && !entries.some(e => e.path === f.path)), ...entries];
   const change = (path, content) => ({ path, mode: '100644', type: 'blob', content });
   const newTree = await api('/git/trees', { base_tree: tree, tree: [
-    ...chosen.map(([name, text]) => change(`${dir}/${name}`, text)),
+    ...all.map(([path, text]) => change(path, text)),
     ...old.filter(p => !entries.some(e => e.path === p)).map(path => ({ path, mode: '100644', type: 'blob', sha: null })),
     change('fhir/manifest.json', jsonText(main))
   ] });

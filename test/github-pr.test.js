@@ -32,3 +32,16 @@ test('no token, no request', async () => {
   await assert.rejects(openPullRequest({ token: '', repo: 'o/r', manifest: { id: 'x' }, files: [] }, stub(calls)), /token/);
   assert.equal(calls.length, 0);
 });
+test('connected analytics are published where the apps install them', async () => {
+  const calls = [], options = { key: 'vcei-dm2', title: 'Type 2 diabetes', snomed: '44054006', icd10: 'E11' };
+  const pkg = await buildPackage({ id: 'x', questionnaire: q, rules: DM2_RULES, options });
+  await openPullRequest({ token: 'tok', repo: 'o/r', ...pkg }, stub(calls));
+  const tree = calls.find(c => c.path === '/git/trees').body.tree;
+  for (const p of ['fhir/case/pathways/vcei-dm2.json', 'fhir/case/profiles/vcei-dm2.json', 'fhir/cohort/modules/vcei-dm2.json', 'fhir/cohort/modules/rules/vcei-dm2.rules.json']) assert.ok(tree.some(e => e.path === p && e.content), p);
+  const main = JSON.parse(tree.find(e => e.path === 'fhir/manifest.json').content);
+  assert.equal(main.files.find(f => f.path.endsWith('modules/vcei-dm2.json')).role, 'disease-module');
+  assert.ok(JSON.parse(tree.find(e => e.path === 'fhir/forms/x/manifest.json').content).links.cohort);
+  assert.equal(calls.at(-1).body.base, 'main');
+  const own = await buildPackage({ id: 'x', questionnaire: q, options: { ...options, key: 'asthma' } });
+  await assert.rejects(openPullRequest({ token: 'tok', repo: 'o/r', ...own }, stub([])), /vcei-/);
+});
