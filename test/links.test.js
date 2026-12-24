@@ -24,6 +24,7 @@ test('the author chooses the connected parts and is told what is left out', asyn
   assert.deepStrictEqual(pathway.steps.map(s => s.analytic), ['vcei-dm2-review', 'lab-trends']);
   assert.deepStrictEqual(pathway.layout.map(l => l.step), [0, 1]);
   assert.deepStrictEqual(Object.keys(some.manifest.links), ['case']);
-  assert.ok(some.notes.some(n => /Case analytics leave out Systolic/.test(n)));
+  assert.ok(!some.notes.some(n => /Case analytics leave out/.test(n)));
+  assert.ok(JSON.parse(some.files.find(f => f[0] === 'case/profile.json')[1]).analytic.labs.some(l => l.unit === 'mm[Hg]'));
   assert.equal((await buildPackage({ id: 'x', questionnaire: q, options, connected: { case: false, cohort: false } })).manifest.links, undefined);
 });

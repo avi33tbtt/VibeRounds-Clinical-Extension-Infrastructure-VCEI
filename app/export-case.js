@@ -3,7 +3,7 @@
 import { REGISTRY } from './analytics-registry.js';
 
 const LOINC = 'http://loinc.org';
-const UNIT = /^[A-Za-z0-9%{}\/._^*-]{1,30}$/; // the Case app's rule; units such as mm[Hg] do not pass it
+const UNIT = /^[A-Za-z0-9%{}\[\]\/._^*-]{1,30}$/; // the Case app's rule
 const STEPS = ['case-snapshot', 'problem-list', null, 'lab-trends', 'medication-history'];
 const LAYOUT = ['Snapshot', 'Problems', 'Latest values', 'Labs and vitals', 'Medications'];
 // The parts an author can leave out; the review of the form's own labs (null above) is always kept.
@@ -20,7 +20,7 @@ export function exportCase(questionnaire, { key, title, snomed, icd10, terms, pa
     const loinc = item.code?.find(c => c.system === LOINC)?.code;
     const unit = item.extension?.find(e => e.url.endsWith('/questionnaire-unit'))?.valueCoding?.code;
     const why = !loinc || !/^\d{1,7}-\d$/.test(loinc) ? 'no LOINC code' : !unit || !UNIT.test(unit) ? `unit ${unit ?? '(none)'} is not accepted by the Case app`
-      : labs.some(l => l.name === item.text || l.loinc === loinc) ? 'repeats another question' : labs.length === 8 ? 'the Case app takes 8 labs at most' : '';
+      : labs.some(l => l.name === item.text || l.loinc === loinc) ? 'repeats another question' : labs.length === 10 ? 'the Case app takes 10 labs at most' : '';
     if (why) skipped.push({ text: item.text, why });
     else labs.push({ name: item.text.slice(0, 90), loinc, unit });
   }

@@ -19,6 +19,16 @@
         "unit": "mg/dL"
       },
       {
+        "name": "Systolic",
+        "loinc": "8480-6",
+        "unit": "mm[Hg]"
+      },
+      {
+        "name": "Diastolic",
+        "loinc": "8462-4",
+        "unit": "mm[Hg]"
+      },
+      {
         "name": "Weight",
         "loinc": "29463-7",
         "unit": "kg"
@@ -78,6 +88,36 @@
             "Latest Fasting glucose (mg/dL)"
           ],
           "day": "Fasting glucose date"
+        }
+      ]
+    },
+    {
+      "name": "Systolic (mm[Hg])",
+      "when": [
+        "vcei-dm2-review"
+      ],
+      "from": [
+        {
+          "analytic": "vcei-dm2-review",
+          "values": [
+            "Latest Systolic (mm[Hg])"
+          ],
+          "day": "Systolic date"
+        }
+      ]
+    },
+    {
+      "name": "Diastolic (mm[Hg])",
+      "when": [
+        "vcei-dm2-review"
+      ],
+      "from": [
+        {
+          "analytic": "vcei-dm2-review",
+          "values": [
+            "Latest Diastolic (mm[Hg])"
+          ],
+          "day": "Diastolic date"
         }
       ]
     },
@@ -196,12 +236,30 @@
       "analytic": "vcei-dm2-review",
       "mode": "V4",
       "chart": "line",
+      "value": "Systolic",
+      "unit": "mm[Hg]",
+      "pairedWith": "detail"
+    },
+    {
+      "id": "detail-chart-4",
+      "analytic": "vcei-dm2-review",
+      "mode": "V4",
+      "chart": "line",
+      "value": "Diastolic",
+      "unit": "mm[Hg]",
+      "pairedWith": "detail"
+    },
+    {
+      "id": "detail-chart-5",
+      "analytic": "vcei-dm2-review",
+      "mode": "V4",
+      "chart": "line",
       "value": "Weight",
       "unit": "kg",
       "pairedWith": "detail"
     },
     {
-      "id": "detail-chart-4",
+      "id": "detail-chart-6",
       "analytic": "vcei-dm2-review",
       "mode": "V4",
       "chart": "line",
@@ -210,7 +268,7 @@
       "pairedWith": "detail"
     },
     {
-      "id": "detail-chart-5",
+      "id": "detail-chart-7",
       "analytic": "vcei-dm2-review",
       "mode": "V4",
       "chart": "line",
@@ -219,7 +277,7 @@
       "pairedWith": "detail"
     },
     {
-      "id": "detail-chart-6",
+      "id": "detail-chart-8",
       "analytic": "vcei-dm2-review",
       "mode": "V4",
       "chart": "line",
@@ -228,7 +286,7 @@
       "pairedWith": "detail"
     },
     {
-      "id": "detail-chart-7",
+      "id": "detail-chart-9",
       "analytic": "vcei-dm2-review",
       "mode": "V4",
       "chart": "line",
@@ -237,7 +295,7 @@
       "pairedWith": "detail"
     },
     {
-      "id": "detail-chart-8",
+      "id": "detail-chart-10",
       "analytic": "vcei-dm2-review",
       "mode": "V4",
       "chart": "line",
@@ -259,6 +317,20 @@
       "resource": "Observation",
       "system": "LOINC",
       "code": "1558-6",
+      "source": "sql:labseries"
+    },
+    {
+      "analytic": "vcei-dm2-review",
+      "resource": "Observation",
+      "system": "LOINC",
+      "code": "8480-6",
+      "source": "sql:labseries"
+    },
+    {
+      "analytic": "vcei-dm2-review",
+      "resource": "Observation",
+      "system": "LOINC",
+      "code": "8462-4",
       "source": "sql:labseries"
     },
     {

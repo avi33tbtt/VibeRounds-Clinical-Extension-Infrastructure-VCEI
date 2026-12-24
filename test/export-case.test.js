@@ -14,7 +14,7 @@ test('the DM2 case files are what the exporter writes, and are listed', () => {
   const { pathway, profile, skipped } = exportCase(q, options);
   assert.deepStrictEqual(pathway, read('case/pathway.json'));
   assert.deepStrictEqual(profile, read('case/profile.json'));
-  assert.deepStrictEqual(skipped.map(s => s.text), ['Systolic', 'Diastolic']);
+  assert.deepStrictEqual(skipped.map(s => s.text), []);
   assert.deepStrictEqual(checkPackage(dir), []);
 });
 test('only available analytics are used, plus the profile review', () => {

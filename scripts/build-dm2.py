@@ -34,6 +34,6 @@ def entry(path, role):
     b = (d / path).read_bytes()
     return {'path': path, 'role': role, 'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b)}
 files = [('questionnaire.json', 'questionnaire'), ('rules.json', 'rules'), ('tests/patients.ndjson', 'test'), ('tests/expected.json', 'test'), ('case/pathway.json', 'case'), ('case/profile.json', 'case'), ('cohort/module.json', 'cohort'), ('cohort/rules.json', 'cohort')]
-(d / 'manifest.json').write_text(json.dumps({'format': 'vcei-package/1', 'id': 'dm2-monitoring', 'version': '0.2.0', 'status': 'draft',
+(d / 'manifest.json').write_text(json.dumps({'format': 'vcei-package/1', 'id': 'dm2-monitoring', 'version': '0.3.0', 'status': 'draft',
   'links': {'case': {'pathway': 'vcei-dm2', 'profile': 'vcei-dm2'}, 'cohort': {'module': 'vcei-dm2'}},
   'files': [entry(p, r) for p, r in files if (d / p).exists()]}, indent=1) + '\n')

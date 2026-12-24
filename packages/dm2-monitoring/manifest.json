@@ -1,7 +1,7 @@
 {
  "format": "vcei-package/1",
  "id": "dm2-monitoring",
- "version": "0.2.0",
+ "version": "0.3.0",
  "status": "draft",
  "links": {
   "case": {
@@ -46,8 +46,8 @@
   {
    "path": "case/profile.json",
    "role": "case",
-   "sha256": "df477e5a68f2c06f2bca12eef0ea2898abee19fe9db6df99b0d1e0c7527a4687",
-   "bytes": 6443
+   "sha256": "bbb8b30bccc10a208f1a0f29fa41e636dba1e1dffedace6f16a1926ca170c0ca",
+   "bytes": 7959
   },
   {
    "path": "cohort/module.json",
