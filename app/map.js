@@ -1,5 +1,6 @@
 import { askJson } from './llm.js';
 import { load } from './settings.js';
+import { makeItem, upsert, statusText } from './items.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 const entries = { type: 'array', items: { type: 'object', required: ['name', 'reason'], properties: { name: { type: 'string' }, reason: { type: 'string' } } } };
@@ -13,7 +14,12 @@ onScreen('map', main => {
   const go = h('button', { textContent: 'Draft map' });
   const draw = map => out.replaceChildren(...sections.flatMap(([id, title]) => [h('h3', { textContent: title }),
     h('ul', {}, ...map[id].map(e => {
-      if (!id.endsWith('Forms')) return h('li', { textContent: `${e.name}: ${e.reason} (not exportable unless listed under Analytics)` });
+      if (!id.endsWith('Forms')) {
+        const item = makeItem(e, id === 'caseAnalytics' ? 'case' : 'cohort', context);
+        const create = h('button', { textContent: (get('items') ?? []).some(x => x.id === item.id) ? 'Saved in Library' : item.status === 'needs-app-change' ? 'Save as request' : 'Create analytics' });
+        create.onclick = () => { set('items', upsert(get('items') ?? [], item)); create.textContent = 'Saved in Library'; };
+        return h('li', {}, `${e.name}: ${e.reason}`, h('br'), h('small', { textContent: statusText(item) }), h('br'), create);
+      }
       const open = h('button', { textContent: e.name });
       open.onclick = () => { set('selected', { ...e, audience: id === 'emrForms' ? 'emr' : 'phr' }); location.hash = 'form'; };
       return h('li', {}, open, ` ${e.reason}`);
