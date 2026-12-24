@@ -81,7 +81,7 @@ TRACKER
 [x] T5  VCEI: "My analytics" list (Library screen): group, edit, pick, remove.
 [x] T6  VCEI + Marketplace: publish analytics with or without a form; update
         catalog.json and manifest in the same pull request; CI checks links.
-[ ] T7  Marketplace: CONTRACT.md for any app (fetch, verify, run); fix README.
+[x] T7  Marketplace: CONTRACT.md for any app (fetch, verify, run); fix README.
 [ ] T8  Case + Cohort: way A, list and run a published analytic; test.
 [ ] T9  Case + Cohort: way B, pick form, run linked analytics; test.
 [ ] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
@@ -104,3 +104,4 @@ LOG
 - 2026-12-24 T4: Map screen drafts case and cohort analytics from each drafted EMR/PHR form, linked by formId (app/form-analytics.js). Clicked in Chromium with a stubbed model. Same form name for EMR and PHR still gives one id.
 - 2026-12-24 T5: Library screen lists saved analytics by disease: rename, pick for publishing, remove. Clicked in Chromium.
 - 2026-12-24 T6: Studio publishes picked analytics (fhir/analytics/) alone or with a form, updating manifest and catalog.json in the same pull request; Marketplace CI checks them. Tested against a fake GitHub; no real pull request opened.
+- 2026-12-24 T7: Marketplace CONTRACT.md (fetch, verify, run); README now says what the apps do with forms (checked in case-forms.js).
