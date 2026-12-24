@@ -1,8 +1,17 @@
 {
  "format": "vcei-package/1",
  "id": "dm2-monitoring",
- "version": "0.1.0",
+ "version": "0.2.0",
  "status": "draft",
+ "links": {
+  "case": {
+   "pathway": "vcei-dm2",
+   "profile": "vcei-dm2"
+  },
+  "cohort": {
+   "module": "vcei-dm2"
+  }
+ },
  "files": [
   {
    "path": "questionnaire.json",

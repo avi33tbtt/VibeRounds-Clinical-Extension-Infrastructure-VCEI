@@ -29,7 +29,12 @@ export async function buildPackage({ id, version = '0.1.0', questionnaire, rules
     files.push([path, text]);
     listed.push({ path, role, sha256: await sha256(text), bytes: new TextEncoder().encode(text).length });
   }
-  const manifest = { format: 'vcei-package/1', id, version, status: 'draft', files: listed };
+  const json = path => { const f = files.find(x => x[0] === path); return f && JSON.parse(f[1]); };
+  const links = {
+    ...(json('case/profile.json') && { case: { pathway: json('case/pathway.json').key, profile: json('case/profile.json').key } }),
+    ...(json('cohort/module.json') && { cohort: { module: json('cohort/module.json').key } })
+  };
+  const manifest = { format: 'vcei-package/1', id, version, status: 'draft', ...(Object.keys(links).length && { links }), files: listed };
   files.push(['manifest.json', jsonText(manifest)]);
   return { manifest, files, notes };
 }

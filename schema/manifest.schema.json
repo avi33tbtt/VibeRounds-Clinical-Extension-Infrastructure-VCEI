@@ -4,6 +4,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["format","id","version","status","files"],
+  "$defs": { "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" } },
   "properties": {
     "format": { "const": "vcei-package/1" },
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
@@ -12,6 +13,13 @@
     "review": {
       "type": "object", "additionalProperties": false, "required": ["by","date"],
       "properties": { "by": { "type": "string", "minLength": 1 }, "date": { "type": "string", "format": "date" } }
+    },
+    "links": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "case": { "type": "object", "additionalProperties": false, "required": ["pathway","profile"], "properties": { "pathway": { "$ref": "#/$defs/key" }, "profile": { "$ref": "#/$defs/key" } } },
+        "cohort": { "type": "object", "additionalProperties": false, "required": ["module"], "properties": { "module": { "$ref": "#/$defs/key" } } }
+      }
     },
     "files": {
       "type": "array", "minItems": 1,
