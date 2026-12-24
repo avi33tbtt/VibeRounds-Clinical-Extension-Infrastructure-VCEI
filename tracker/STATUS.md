@@ -1,7 +1,7 @@
 # Status
 
 **Current phase:** none (all phases done)  
-**Next task:** none  
+**Next task:** T1 in [ANALYTICS-PLAN.txt](../ANALYTICS-PLAN.txt)  
 **Blocked:** none
 
 | Phase | Title | Done |

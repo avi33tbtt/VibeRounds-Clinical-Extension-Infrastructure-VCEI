@@ -1,0 +1,81 @@
+FORM-CONNECTED ANALYTICS: PLAN AND TRACKER (2026-12-24)
+Prototype. Synthetic data only. Not for clinical use.
+
+HOW TO USE
+Say "do next". Do the first [ ] task: one task per turn, check it, mark [x]
+only if really checked ([!] = blocked, say why), add a Log line, commit with
+the task ID, push.
+Token: given by the owner in chat, used as env var GH_TOKEN. NEVER write it
+into any file, commit, remote URL or log.
+
+GOAL: TWO WAYS TO RUN IN THE APPS
+A. Marketplace -> pick an analytic (case or cohort) -> run.
+B. Pick a form -> run its connected case / cohort analytics.
+
+ALREADY BUILT (read from code, not run in a browser)
+- Studio publishes fhir/forms/<id>/ with manifest "links" to case
+  pathway+profile and cohort module, by pull request.
+- Case app has Clinical forms; Cohort app has "Forms and connected analytics".
+- Marketplace catalog.json already has a "forms" list.
+
+GAPS
+1. Map case/cohort analytics are text only: no create button.
+2. Package id comes from the context, so a second form for the same disease
+   replaces the first.
+3. EMR/PHR exports under emr/ carry no analytics links; Case/Cohort do not read them.
+4. Analytics cannot be published without a form (needed for way A).
+5. Studio makes only a lab review (case) and "overview" (cohort).
+6. The published dm2-monitoring form has links: null.
+7. Marketplace README says apps do not fill forms; the app code suggests they do.
+
+DESIGN: CREATE -> ORGANIZE -> PUBLISH -> FETCH -> USE
+Create: every Map analytic gets "Create analytics". It is matched to what the
+  apps can run (app/analytics-registry.js):
+    ready            an app analytic covers it
+    partial          covers some of it; show what is missing
+    needs app change saved as a request, never published as runnable
+  Every form (EMR or PHR) gets "Draft form", then "Draft case analytics" and
+  "Draft cohort analytics".
+Organize: one record per item
+  { id, scope: case|cohort, title, intent, runsAs: [ids], status, formId? }
+  grouped by disease. formId set = way B; empty = way A.
+Publish: one pull request: form (if any) + analytics + links + catalog entry.
+Fetch (any app): read fhir/manifest.json, verify sha256, list from
+  catalog.json, follow links in fhir/forms/<id>/manifest.json.
+Use: A = install analytic, run. B = install form, run its links.
+
+SAMPLE MATCHES, HYPERTENSION (to confirm in T1)
+  BP trend             case    lab-trends, htn-bp-control
+  Medication efficacy  case    htn-treatment (partial)
+  Comorbidity impact   case    comorbidity-burden (partial)
+  Target attainment    case    htn-bp-control (partial)
+  BP control rate      cohort  control
+  Medication mix       cohort  treatment
+  Demographic risk     cohort  needs app change
+  Adherence vs BP      cohort  needs app change
+
+TRACKER
+[ ] T1  VCEI: matcher (map item -> status + runsAs). Check which analytics a
+        published case pathway and cohort module may really name. Done: tests
+        for the samples above.
+[ ] T2  VCEI: "Create analytics" button and status on every case/cohort item.
+[ ] T3  VCEI: one id per form (context + form name); several forms per disease.
+[ ] T4  VCEI: on each EMR/PHR form, draft form then case/cohort analytics,
+        linked by formId. LOINC and unit checks as now.
+[ ] T5  VCEI: "My analytics" list (Library screen): group, edit, pick, remove.
+[ ] T6  VCEI + Marketplace: publish analytics with or without a form; update
+        catalog.json and manifest in the same pull request; CI checks links.
+[ ] T7  Marketplace: CONTRACT.md for any app (fetch, verify, run); fix README.
+[ ] T8  Case + Cohort: way A, list and run a published analytic; test.
+[ ] T9  Case + Cohort: way B, pick form, run linked analytics; test.
+[ ] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
+        (needs a Contextual EMR format change; ask owner).
+[ ] T11 End to end with hypertension: create, publish, merge, run A and B.
+
+OWNER TO DECIDE (defaults used unless changed)
+- "needs app change" items: saved as requests only (default).
+- Publishing stays a pull request you merge (default).
+
+LOG
+- 2026-12-24: Plan written after reading VCEI, Marketplace and app code.
+  VCEI npm test: 70 pass, 0 fail. App tests not run.
