@@ -50,7 +50,7 @@ def run(steps):
                 g.route('https://tx.fhir.org/**', ok)
                 g.fill('fieldset >> nth=0 >> label:has-text("Code") >> nth=-1 >> input', '0-0'); g.keyboard.press('Tab')
                 g.click('text=Verify codes'); g.wait_for_selector('text=FALSE CODE')
-                screen('Package and publish'); g.click('text=Verify all codes'); g.wait_for_selector('text=Publishing is blocked')
+                screen('Analytics and publish'); g.click('text=Verify all codes'); g.wait_for_selector('text=Publishing is blocked')
                 g.wait_for_selector('text=0-0 is FALSE')
             if steps >= 6:
                 import glob

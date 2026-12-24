@@ -12,7 +12,7 @@ export async function draftPackage() {
   return buildPackage({ id: options.key, questionnaire, rules: get('rules') ?? [], options, connected: get('connected') ?? {} });
 }
 
-onScreen('publish', main => {
+onScreen('analytics', main => {
   const status = h('p', { role: 'status' }), out = h('div');
   const go = h('button', { textContent: 'Build download' });
   go.onclick = async () => {

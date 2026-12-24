@@ -1,9 +1,9 @@
-// Package and publish > Connected analytics: choose what goes with the form, and see what will be left out.
+// Analytics and publish > Connected analytics: choose what goes with the form, and see what will be left out.
 import { CASE_PARTS } from './export-case.js';
 import { draftPackage } from './download.js';
 import { get, set, h, onScreen } from './store.js';
 
-onScreen('publish', main => {
+onScreen('analytics', main => {
   const chosen = get('connected') ?? {}, notes = h('div', { role: 'status' });
   const box = (text, checked) => { const input = h('input', { type: 'checkbox', checked }); return { input, label: h('label', {}, input, ` ${text}`) }; };
   const cases = box('Connected case analytics (the latest values of the form’s labs are always included)', chosen.case !== false);

@@ -20,7 +20,7 @@ export const droppedList = dropped => dropped.length
   ? [h('p', { textContent: 'Not carried over to the EMR:' }), h('ul', {}, ...dropped.map(d => h('li', { textContent: d })))]
   : [h('p', { textContent: 'Everything was carried over.' })];
 
-onScreen('publish', main => {
+onScreen('analytics', main => {
   const status = h('p', { role: 'status' }), out = h('div');
   const go = h('button', { textContent: 'Build EMR form' });
   go.onclick = () => {

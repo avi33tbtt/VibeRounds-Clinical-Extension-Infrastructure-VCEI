@@ -5,7 +5,7 @@ import { get, set, h, busy, onScreen } from './store.js';
 
 const specs = () => Object.keys(sessionStorage).filter(k => k.startsWith('vcei.form.')).map(k => get(k.slice(5)));
 
-onScreen('publish', main => {
+onScreen('analytics', main => {
   const status = h('p', { role: 'status' }), out = h('div');
   const go = h('button', { textContent: 'Verify all codes' });
   const draw = () => {
@@ -25,7 +25,7 @@ onScreen('publish', main => {
   // The token stays in this input only. It is never stored.
   const repo = h('input', { id: 'repo', value: MARKETPLACE });
   const token = h('input', { id: 'token', type: 'password', autocomplete: 'off' });
-  const open = h('button', { textContent: 'Open pull request' });
+  const open = h('button', { textContent: 'Publish draft' });
   const said = h('p', { role: 'status' }), link = h('p');
   open.onclick = () => busy(open, said, async () => {
     link.replaceChildren();
@@ -34,9 +34,12 @@ onScreen('publish', main => {
     const { manifest, files } = await draftPackage();
     const pr = await openPullRequest({ token: token.value, repo: repo.value.trim(), manifest, files });
     token.value = '';
-    link.append(h('a', { href: pr.url, textContent: `Pull request #${pr.number}`, target: '_blank', rel: 'noopener noreferrer' }));
+    link.append(h('a', { href: pr.url, textContent: `Pull request #${pr.number}`, target: '_blank', rel: 'noopener noreferrer' }),
+      h('ol', {}, ...['Review and merge the pull request. The apps cannot see it before that.',
+        'In the Case or Cohort app, sync the Marketplace and install the form. Its connected analytics install with it.',
+        'Case app: open a case, then Clinical forms. Cohort app: Analytics, then Forms and connected analytics.'].map(t => h('li', { textContent: t }))));
   });
-  main.append(h('h3', { textContent: 'Publish as a pull request' }),
+  main.append(h('h3', { textContent: 'Publish draft' }),
     h('label', { htmlFor: 'repo', textContent: 'Marketplace repository' }), repo,
     h('label', { htmlFor: 'token', textContent: 'Your fine-grained GitHub token (Contents and Pull requests: write)' }), token,
     open, said, link);

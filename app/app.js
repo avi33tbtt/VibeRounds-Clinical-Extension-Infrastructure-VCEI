@@ -25,9 +25,8 @@ const screens = [
   ['combine', 'Combine', 'Merge forms for more than one condition.'],
   ['medicines', 'Medicines', 'Monitoring and contraindications for a medicine.'],
   ['rules', 'Rules', 'Alerts with their source and review status.'],
-  ['analytics', 'Analytics', 'What the apps can run.'],
+  ['analytics', 'Analytics and publish', 'Choose the analytics for the form, then publish a draft.'],
   ['test', 'Test', 'Alert dry run on imported data.'],
-  ['publish', 'Package and publish', 'Publishing checks.'],
   ['library', 'Library', 'The library is not built yet.']
 ];
 const nav = document.querySelector('nav'), main = document.querySelector('main');
