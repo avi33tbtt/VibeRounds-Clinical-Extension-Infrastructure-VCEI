@@ -14,6 +14,7 @@ import './patient-screen.js';
 import './rules-screen.js';
 import './dryrun-screen.js';
 import './analytics-screen.js';
+import './library-screen.js';
 // Hash-routed shell. A screen is [id, title, text, render?].
 const screens = [
   ['settings', 'Settings', 'Connect your AI model.'],
@@ -27,7 +28,7 @@ const screens = [
   ['rules', 'Rules', 'Alerts with their source and review status.'],
   ['analytics', 'Analytics and publish', 'Choose the analytics for the form, then publish a draft.'],
   ['test', 'Test', 'Alert dry run on imported data.'],
-  ['library', 'Library', 'The library is not built yet.']
+  ['library', 'Library', 'Analytics you have saved.']
 ];
 const nav = document.querySelector('nav'), main = document.querySelector('main');
 

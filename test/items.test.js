@@ -28,3 +28,11 @@ test('two forms for one disease get two packages and two analytics keys', async 
   assert.notEqual(a.links.case.pathway, b.links.case.pathway);
   assert.notEqual(a.links.cohort.module, b.links.cohort.module);
 });
+
+test('records are grouped, edited and removed by id and scope', async () => {
+  const { change, remove, byDisease } = await import('../app/items.js');
+  const a = { id: 'x', scope: 'case', disease: 'Hypertension', title: 'a' }, b = { ...a, scope: 'cohort' }, c = { id: 'y', scope: 'case', disease: 'Asthma' };
+  assert.deepStrictEqual(byDisease([a, b, c]).map(([d, l]) => [d, l.length]), [['Asthma', 1], ['Hypertension', 2]]);
+  assert.deepStrictEqual(change([a, b], a, { title: 'z' }).map(x => x.title), ['z', 'a']);
+  assert.deepStrictEqual(remove([a, b], b), [a]);
+});
