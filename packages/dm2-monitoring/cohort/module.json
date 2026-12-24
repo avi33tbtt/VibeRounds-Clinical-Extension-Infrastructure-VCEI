@@ -35,6 +35,11 @@
       "unit": "%"
     },
     {
+      "name": "fasting_glucose",
+      "loinc": "1558-6",
+      "unit": "mg/dL"
+    },
+    {
       "name": "systolic",
       "loinc": "8480-6",
       "unit": "mm[Hg]"
@@ -43,6 +48,21 @@
       "name": "diastolic",
       "loinc": "8462-4",
       "unit": "mm[Hg]"
+    },
+    {
+      "name": "weight",
+      "loinc": "29463-7",
+      "unit": "kg"
+    },
+    {
+      "name": "height",
+      "loinc": "8302-2",
+      "unit": "cm"
+    },
+    {
+      "name": "body_mass_index",
+      "loinc": "39156-5",
+      "unit": "kg/m2"
     },
     {
       "name": "egfr",

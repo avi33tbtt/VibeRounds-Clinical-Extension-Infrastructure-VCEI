@@ -52,8 +52,8 @@
   {
    "path": "cohort/module.json",
    "role": "cohort",
-   "sha256": "630f5789e8d7d8979dfca1e1e66c50857d0545724d5fd4331a3a5b665ed67930",
-   "bytes": 1214
+   "sha256": "7d8b80eae20783763f58ded4b587b0db0eb952c204ba61b747a1e80fc0ba8a03",
+   "bytes": 1564
   },
   {
    "path": "cohort/rules.json",
