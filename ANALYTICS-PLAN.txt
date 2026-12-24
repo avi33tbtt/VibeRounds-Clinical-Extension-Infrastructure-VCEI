@@ -76,7 +76,7 @@ TRACKER
         for the samples above.
 [x] T2  VCEI: "Create analytics" button and status on every case/cohort item.
 [x] T3  VCEI: one id per form (context + form name); several forms per disease.
-[ ] T4  VCEI: on each EMR/PHR form, draft form then case/cohort analytics,
+[x] T4  VCEI: on each EMR/PHR form, draft form then case/cohort analytics,
         linked by formId. LOINC and unit checks as now.
 [ ] T5  VCEI: "My analytics" list (Library screen): group, edit, pick, remove.
 [ ] T6  VCEI + Marketplace: publish analytics with or without a form; update
@@ -101,3 +101,4 @@ LOG
   module has no content for.
 - 2026-12-24 T2: Map screen shows status, runsAs, missing and requires on each analytic, with a Create button (app/items.js). Tested in node; not clicked in a browser yet.
 - 2026-12-24 T3: keyFor(context, form name) gives package, pathway, module and EMR form ids (app/keys.js). Test: two hypertension forms get separate ids.
+- 2026-12-24 T4: Map screen drafts case and cohort analytics from each drafted EMR/PHR form, linked by formId (app/form-analytics.js). Clicked in Chromium with a stubbed model. Same form name for EMR and PHR still gives one id.

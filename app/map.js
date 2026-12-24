@@ -1,6 +1,7 @@
 import { askJson } from './llm.js';
 import { load } from './settings.js';
 import { makeItem, upsert, statusText } from './items.js';
+import { draftFromForm } from './form-analytics.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 const entries = { type: 'array', items: { type: 'object', required: ['name', 'reason'], properties: { name: { type: 'string' }, reason: { type: 'string' } } } };
@@ -22,7 +23,18 @@ onScreen('map', main => {
       }
       const open = h('button', { textContent: e.name });
       open.onclick = () => { set('selected', { ...e, audience: id === 'emrForms' ? 'emr' : 'phr' }); location.hash = 'form'; };
-      return h('li', {}, open, ` ${e.reason}`);
+      const formId = `form.${id === 'emrForms' ? 'emr' : 'phr'}.${e.name}`, said = h('small');
+      const analytics = ['case', 'cohort'].map(scope => {
+        const b = h('button', { textContent: `Draft ${scope} analytics`, disabled: !get(formId) });
+        b.onclick = async () => {
+          try {
+            const item = await draftFromForm(scope, formId, get(formId), context);
+            set('items', upsert(get('items') ?? [], item)); said.textContent = `Saved in Library. ${statusText(item)}`;
+          } catch (err) { said.textContent = err.message; }
+        };
+        return b;
+      });
+      return h('li', {}, open, ` ${e.reason}`, h('br'), ...analytics, ...(get(formId) ? [] : [h('small', { textContent: ' Draft the form first.' })]), h('br'), said);
     }))]));
   go.onclick = () => busy(go, status, async () => {
     const map = await askJson(load(), `Map for this context: ${JSON.stringify(context)}. Suggest EMR forms, PHR forms, case analytics and cohort analytics. Names and short reasons only, at most 6 each.`, MAP);
