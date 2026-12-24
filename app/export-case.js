@@ -5,10 +5,13 @@ import { REGISTRY } from './analytics-registry.js';
 const LOINC = 'http://loinc.org';
 const UNIT = /^[A-Za-z0-9%{}\/._^*-]{1,30}$/; // the Case app's rule; units such as mm[Hg] do not pass it
 const STEPS = ['case-snapshot', 'problem-list', null, 'lab-trends', 'medication-history'];
+const LAYOUT = ['Snapshot', 'Problems', 'Latest values', 'Labs and vitals', 'Medications'];
+// The parts an author can leave out; the review of the form's own labs (null above) is always kept.
+export const CASE_PARTS = STEPS.map((id, i) => ({ id, title: LAYOUT[i] })).filter(p => p.id);
 
 const leaves = (items = []) => items.flatMap(i => i.type === 'group' ? leaves(i.item) : [i]);
 
-export function exportCase(questionnaire, { key, title, snomed, icd10, terms }) {
+export function exportCase(questionnaire, { key, title, snomed, icd10, terms, parts }) {
   if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(key)) throw new Error('The key needs lower case letters, digits and hyphens (40 at most).');
   if (/^(ckd|dm2|htn)-/.test(key)) throw new Error('That key is reserved by a built-in disease.');
   if (!/^\d{5,18}$/.test(snomed ?? '') && !/^[A-Z]\d{2}(\.[0-9A-Z]{1,4})?$/.test(icd10 ?? '')) throw new Error('The context needs a SNOMED CT or ICD-10 code.');
@@ -24,11 +27,12 @@ export function exportCase(questionnaire, { key, title, snomed, icd10, terms }) 
   if (!labs.length) throw new Error('No question has both a LOINC code and a unit the Case app accepts.');
 
   const review = `${key}-review`, modes = ['v1', 'v2', 'v4'];
-  const steps = STEPS.map(id => ({ analytic: id ?? review, params: {}, modes, optional: false }));
+  const keep = STEPS.map((id, i) => ({ id, title: LAYOUT[i] })).filter(p => !p.id || !parts || parts.includes(p.id));
+  const steps = keep.map(({ id }) => ({ analytic: id ?? review, params: {}, modes, optional: false }));
   for (const s of steps) if (s.analytic !== review && !REGISTRY.case.analytics.some(a => a.id === s.analytic)) throw new Error(`${s.analytic} is not available yet.`);
   const pathway = { key, title: `${title} review`.slice(0, 120), status: 'starter',
     appliesWhen: { conditions: (terms?.length ? terms : [title]).slice(0, 20).map(t => t.slice(0, 60)), minData: ['problems'] }, steps,
-    layout: ['Snapshot', 'Problems', 'Latest values', 'Labs and vitals', 'Medications'].map((t, step) => ({ step, title: t })),
+    layout: keep.map((p, step) => ({ step, title: p.title })),
     narrative: ['Demo starter template, LLM draft, not clinician reviewed. Not for clinical use.', '{stepsRun} step(s) ran and {stepsSkipped} did not, for {caseCount} case(s) as of {asOf} in {mode}.'] };
   const condition = { ...(snomed && { snomed }), ...(icd10 && { icd10 }) };
   const profile = { key, title: title.slice(0, 100), template: key,

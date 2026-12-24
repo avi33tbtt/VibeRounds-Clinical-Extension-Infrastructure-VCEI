@@ -5,6 +5,7 @@ import './map.js';
 import './form.js';
 import './combine-screen.js';
 import './medicines-screen.js';
+import './connected.js';
 import './publish.js';
 import './download.js';
 import './download-emr.js';
