@@ -1,4 +1,12 @@
-FORM-CONNECTED ANALYTICS: PLAN AND TRACKER (2026-12-24)
+FORM-CONNECTED ANALYTICS: PLAN AND WHAT THE APPS ACCEPT (checked in app code, T1)
+- Case pathway: any catalog analytic or <key>-review. htn-*, dm2-*, ckd-* need
+  that disease installed and on, else the WHOLE pathway is left out.
+- Cohort module: overview, control, treatment, monitoring, safety,
+  complications, care_gaps, followup, overlap. All but overview need content in
+  the module (targets, drug classes, rules). VCEI modules have only overview;
+  the others run today through the built-in disease modules.
+
+TRACKER (2026-12-24)
 Prototype. Synthetic data only. Not for clinical use.
 
 HOW TO USE
@@ -54,8 +62,16 @@ SAMPLE MATCHES, HYPERTENSION (to confirm in T1)
   Demographic risk     cohort  needs app change
   Adherence vs BP      cohort  needs app change
 
+WHAT THE APPS ACCEPT (checked in app code, T1)
+- Case pathway: any catalog analytic or <key>-review. htn-*, dm2-*, ckd-* need
+  that disease installed and on, else the WHOLE pathway is left out.
+- Cohort module: overview, control, treatment, monitoring, safety,
+  complications, care_gaps, followup, overlap. All but overview need content in
+  the module (targets, drug classes, rules). VCEI modules have only overview;
+  the others run today through the built-in disease modules.
+
 TRACKER
-[ ] T1  VCEI: matcher (map item -> status + runsAs). Check which analytics a
+[x] T1  VCEI: matcher (map item -> status + runsAs). Check which analytics a
         published case pathway and cohort module may really name. Done: tests
         for the samples above.
 [ ] T2  VCEI: "Create analytics" button and status on every case/cohort item.
@@ -79,3 +95,7 @@ OWNER TO DECIDE (defaults used unless changed)
 LOG
 - 2026-12-24: Plan written after reading VCEI, Marketplace and app code.
   VCEI npm test: 70 pass, 0 fail. App tests not run.
+- 2026-12-24 T1: app/match.js and test/match.test.js. Gives ready / partial /
+  needs-app-change, runsAs, missing, requires (disease that must be on).
+  T2 must show "requires"; T6 must not publish a cohort analytic the VCEI
+  module has no content for.
