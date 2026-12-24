@@ -11,7 +11,7 @@ export function draftEmrForm() {
   const context = get('context');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
   if (get('conflicts')) throw new Error('Choose between the conflicting targets on the Combine screen first.');
-  const { key, snomed, icd10 } = fromContext(context);
+  const { key, snomed, icd10 } = fromContext(context, get('formName') ?? get('questionnaire')?.title);
   const contexts = context.codes?.length ? context.codes : [snomed && { system: 'http://snomed.info/sct', code: snomed }, icd10 && { system: 'http://hl7.org/fhir/sid/icd-10', code: icd10 }].filter(Boolean);
   return toEmrForm({ questionnaire: get('questionnaire'), id: key, contexts, audience: get('selected')?.audience, rules: get('rules') ?? [] });
 }

@@ -22,7 +22,7 @@ onScreen('form', main => {
   frame.onload = preview;
 
   function draw(spec) {
-    const save = () => { set(key, spec); set('questionnaire', compile(spec)); preview(); };
+    const save = () => { set(key, spec); set('questionnaire', compile(spec)); set('formName', selected.name); preview(); };
     const field = (label, target, name, props = {}) => {
       const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
       input.onchange = () => { target[name] = input.value; save(); if (name === 'code' || name === 'system') draw(spec); };

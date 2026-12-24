@@ -1,6 +1,7 @@
 // Turns a form's LOINC lab questions into a Case app pathway and profile. The app builds the analytic
 // `<key>-review` from the profile. It reports values only: no thresholds or judgements are exported.
 import { REGISTRY } from './analytics-registry.js';
+import { keyFor } from './keys.js';
 
 const LOINC = 'http://loinc.org';
 const UNIT = /^[A-Za-z0-9%{}\[\]\/._^*-]{1,30}$/; // the Case app's rule
@@ -11,7 +12,7 @@ export const CASE_PARTS = STEPS.map((id, i) => ({ id, title: LAYOUT[i] })).filte
 
 const leaves = (items = []) => items.flatMap(i => i.type === 'group' ? leaves(i.item) : [i]);
 
-export function exportCase(questionnaire, { key, title, snomed, icd10, terms, parts }) {
+export function exportCase(questionnaire, { key, title, snomed, icd10, terms, parts, formName }) {
   if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(key)) throw new Error('The key needs lower case letters, digits and hyphens (40 at most).');
   if (/^(ckd|dm2|htn)-/.test(key)) throw new Error('That key is reserved by a built-in disease.');
   if (!/^\d{5,18}$/.test(snomed ?? '') && !/^[A-Z]\d{2}(\.[0-9A-Z]{1,4})?$/.test(icd10 ?? '')) throw new Error('The context needs a SNOMED CT or ICD-10 code.');
@@ -30,7 +31,7 @@ export function exportCase(questionnaire, { key, title, snomed, icd10, terms, pa
   const keep = STEPS.map((id, i) => ({ id, title: LAYOUT[i] })).filter(p => !p.id || !parts || parts.includes(p.id));
   const steps = keep.map(({ id }) => ({ analytic: id ?? review, params: {}, modes, optional: false }));
   for (const s of steps) if (s.analytic !== review && !REGISTRY.case.analytics.some(a => a.id === s.analytic)) throw new Error(`${s.analytic} is not available yet.`);
-  const pathway = { key, title: `${title} review`.slice(0, 120), status: 'starter',
+  const pathway = { key, title: `${title}${formName ? `: ${formName}` : ''} review`.slice(0, 120), status: 'starter',
     appliesWhen: { conditions: (terms?.length ? terms : [title]).slice(0, 20).map(t => t.slice(0, 60)), minData: ['problems'] }, steps,
     layout: keep.map((p, step) => ({ step, title: p.title })),
     narrative: ['Demo starter template, LLM draft, not clinician reviewed. Not for clinical use.', '{stepsRun} step(s) ran and {stepsSkipped} did not, for {caseCount} case(s) as of {asOf} in {mode}.'] };
@@ -43,8 +44,9 @@ export function exportCase(questionnaire, { key, title, snomed, icd10, terms, pa
   return { pathway, profile, skipped };
 }
 
-export function fromContext(context) {
+// With a form name the key is per form, so a second form for a disease does not replace the first.
+export function fromContext(context, formName) {
   const code = part => context?.codes?.find(c => c.system.toLowerCase().includes(part))?.code?.trim();
   const slug = (context?.title ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return { key: `vcei-${slug}`.slice(0, 40).replace(/-$/, ''), title: context?.title ?? '', snomed: code('snomed'), icd10: code('icd'), terms: [context?.title, ...(context?.synonyms ?? [])].filter(Boolean).map(t => t.toLowerCase()) };
+  return { key: formName ? keyFor(context?.title, formName) : `vcei-${slug}`.slice(0, 40).replace(/-$/, ''), ...(formName && { formName }), title: context?.title ?? '', snomed: code('snomed'), icd10: code('icd'), terms: [context?.title, ...(context?.synonyms ?? [])].filter(Boolean).map(t => t.toLowerCase()) };
 }

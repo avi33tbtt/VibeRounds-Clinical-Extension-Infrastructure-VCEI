@@ -9,7 +9,7 @@ export async function sha256(bytes) {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', data))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function exportCohort(questionnaire, { key, title, snomed, icd10, terms }) {
+export async function exportCohort(questionnaire, { key, title, snomed, icd10, terms, formName }) {
   if (!/^[a-z][a-z0-9-]{1,30}$/.test(key)) throw new Error('The cohort key needs 2 to 31 lower case letters, digits or hyphens.');
   const codes = [...(snomed ? [{ system: 'SNOMED', code: snomed }] : []), ...(icd10 ? [{ system: 'ICD10', code: icd10 }] : [])];
   if (!codes.length) throw new Error('The context needs a SNOMED CT or ICD-10 code.');
@@ -27,7 +27,7 @@ export async function exportCohort(questionnaire, { key, title, snomed, icd10, t
   const pack = { schema: REGISTRY.cohort.packSchema, id: `${key}.rules`, version: '0.1.0', status: 'demo',
     _comment: 'LLM draft. Holds no thresholds. Not clinician reviewed.', publisher: 'vcei', origin: 'ai-draft',
     runtime: { requires: [] }, compatibleApps: [{ app: 'cohort' }], dataEgress: 'none', thresholds: {} };
-  const module = { schema: REGISTRY.cohort.moduleSchema, key, title, version: '0.1.0', status: 'demo',
+  const module = { schema: REGISTRY.cohort.moduleSchema, key, title: formName ? `${title}: ${formName}`.slice(0, 100) : title, version: '0.1.0', status: 'demo',
     rules: { id: pack.id, version: pack.version, checksum: `sha256:${await sha256(jsonText(pack))}` },
     condition: { codes, terms: terms?.length ? terms : [title.toLowerCase()], ...(icd10 && { icd10Pattern: `${icd10}%` }) },
     labs, analytics: ['overview'] };

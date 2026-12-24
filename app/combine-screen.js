@@ -37,7 +37,7 @@ onScreen('combine', main => {
     const chosen = forms.filter((f, i) => boxes[i].checked).map(f => f[1]);
     if (chosen.length < 2) { status.textContent = 'Choose at least two forms.'; return; }
     const { questionnaire, merged } = mergeForms(chosen);
-    set('questionnaire', questionnaire); status.textContent = '';
+    set('questionnaire', questionnaire); set('formName', questionnaire.title); status.textContent = '';
     out.replaceChildren(h('h3', { textContent: questionnaire.title }),
       h('ul', {}, ...questionnaire.item.flatMap(g => g.item ?? [g]).map(i => h('li', { textContent: i.text }))),
       h('p', { textContent: `${merged.length} repeated questions merged by code.` }),

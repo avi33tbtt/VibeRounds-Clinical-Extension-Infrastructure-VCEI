@@ -8,7 +8,7 @@ export async function draftPackage() {
   const context = get('context'), questionnaire = get('questionnaire');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
   if (get('conflicts')) throw new Error('Choose between the conflicting targets on the Combine screen first.');
-  const options = fromContext(context);
+  const options = fromContext(context, get('formName') ?? questionnaire?.title);
   return buildPackage({ id: options.key, questionnaire, rules: get('rules') ?? [], options, connected: get('connected') ?? {} });
 }
 
