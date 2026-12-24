@@ -24,7 +24,7 @@ test('publishing creates a branch and a pull request and never writes to main', 
   assert.match(ref.body.ref, /^refs\/heads\/vcei\/x-\d+$/);
   const tree = calls.find(c => c.path === '/git/trees').body.tree;
   assert.equal(tree.find(e => e.path === 'fhir/forms/x/old.json').sha, null);
-  assert.deepStrictEqual(tree.filter(e => e.content).map(e => e.path), ['fhir/forms/x/questionnaire.json', 'fhir/forms/x/rules.json', 'fhir/forms/x/manifest.json', 'fhir/manifest.json']);
+  assert.deepStrictEqual(tree.filter(e => e.content).map(e => e.path), ['fhir/forms/x/questionnaire.json', 'fhir/forms/x/rules.json', 'fhir/forms/x/manifest.json', 'fhir/manifest.json', 'catalog.json']);
   assert.equal(calls.at(-1).body.base, 'main');
 });
 test('no token, no request', async () => {
@@ -44,4 +44,17 @@ test('connected analytics are published where the apps install them', async () =
   assert.equal(calls.at(-1).body.base, 'main');
   const own = await buildPackage({ id: 'x', questionnaire: q, options: { ...options, key: 'asthma' } });
   await assert.rejects(openPullRequest({ token: 'tok', repo: 'o/r', ...own }, stub([])), /vcei-/);
+});
+test('analytics publish with no form, listed in the manifest and the catalog; requests never do', async () => {
+  const { publishable } = await import('../app/publish-analytics.js');
+  const items = [{ id: 'vcei-htn-bp', scope: 'cohort', title: 'BP control', intent: '', disease: 'Hypertension', runsAs: ['control'], requires: 'htn', status: 'ready', picked: true },
+    { id: 'vcei-htn-x', scope: 'cohort', title: 'Adherence', runsAs: [], status: 'needs-app-change', picked: true }];
+  assert.equal(publishable(items).length, 1);
+  const calls = [];
+  await openPullRequest({ token: 'tok', repo: 'o/r', analytics: publishable(items) }, stub(calls));
+  const tree = calls.find(c => c.path === '/git/trees').body.tree;
+  assert.deepStrictEqual(tree.map(e => e.path), ['fhir/analytics/cohort-vcei-htn-bp.json', 'fhir/manifest.json', 'catalog.json']);
+  assert.equal(JSON.parse(tree[1].content).files.at(-1).role, 'analytic');
+  assert.equal(JSON.parse(tree[2].content).analytics[0].requires, 'htn');
+  assert.match(calls.find(c => c.path === '/git/refs').body.ref, /vcei\/analytics-/);
 });
