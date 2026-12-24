@@ -82,11 +82,11 @@ TRACKER
 [x] T6  VCEI + Marketplace: publish analytics with or without a form; update
         catalog.json and manifest in the same pull request; CI checks links.
 [x] T7  Marketplace: CONTRACT.md for any app (fetch, verify, run); fix README.
-[ ] T8  Case + Cohort: way A, list and run a published analytic; test.
-[ ] T9  Case + Cohort: way B, pick form, run linked analytics; test.
-[ ] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
+[!] T8  Case + Cohort: way A, list and run a published analytic; test.
+[!] T9  Case + Cohort: way B, pick form, run linked analytics; test.
+[!] T10 VCEI: decide EMR/PHR export: add the same links to emr/ files
         (needs a Contextual EMR format change; ask owner).
-[ ] T11 End to end with hypertension: create, publish, merge, run A and B.
+[!] T11 End to end with hypertension: create, publish, merge, run A and B.
 
 OWNER TO DECIDE (defaults used unless changed)
 - "needs app change" items: saved as requests only (default).
@@ -105,3 +105,7 @@ LOG
 - 2026-12-24 T5: Library screen lists saved analytics by disease: rename, pick for publishing, remove. Clicked in Chromium.
 - 2026-12-24 T6: Studio publishes picked analytics (fhir/analytics/) alone or with a form, updating manifest and catalog.json in the same pull request; Marketplace CI checks them. Tested against a fake GitHub; no real pull request opened.
 - 2026-12-24 T7: Marketplace CONTRACT.md (fetch, verify, run); README now says what the apps do with forms (checked in case-forms.js).
+- 2026-12-25 T8: built and pushed. Case offers published analytics in its Marketplace as pathways; Cohort lists them under "Forms and connected analytics". Unit tests pass. Blocked: not run against a database or clicked in a browser.
+- 2026-12-25 T9: screens already existed (Case C3, Cohort D2); form tests pass. Blocked: same, linked analytics not run against a database.
+- 2026-12-25 T10: blocked: needs the owner's yes/no on changing the Contextual EMR format.
+- 2026-12-25 T11: blocked: needs a published pull request merged by the owner and apps running with a database.
