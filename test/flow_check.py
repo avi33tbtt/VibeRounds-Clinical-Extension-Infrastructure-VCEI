@@ -52,7 +52,7 @@ def run(steps):
             if steps >= 5:
                 ok = lambda r: r.fulfill(json={'parameter': [{'name': 'result', 'valueBoolean': '0-0' not in r.request.url}]}, headers={'access-control-allow-origin': '*'})
                 g.route('https://tx.fhir.org/**', ok)
-                g.fill('fieldset >> nth=0 >> label:has-text("Code") >> nth=-1 >> input', '0-0'); g.keyboard.press('Tab')
+                g.fill('fieldset:has([aria-label="Question"]) >> nth=0 >> label:has-text("Code") >> nth=-1 >> input', '0-0'); g.keyboard.press('Tab')
                 g.click('button:text-is("Verify codes")'); g.wait_for_selector('text=FALSE CODE')
                 screen('Analytics and publish'); g.click('text=Verify all codes'); g.wait_for_selector('text=Publishing is blocked')
                 g.wait_for_selector('text=0-0 is FALSE')
