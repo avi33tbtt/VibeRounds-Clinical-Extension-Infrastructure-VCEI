@@ -67,7 +67,7 @@ TRACKER
 [x] R10 Guided steps bar on the Form screen (the New path above): state of each
         step, "Next" button, skip allowed. Publish from the same place.
         Done: clicked in Chromium from draft to publish (fake GitHub).
-[ ] R11 From that bar, "Create case analytics" and "Create cohort analytics"
+[x] R11 From that bar, "Create case analytics" and "Create cohort analytics"
         connected to the form: preview, what is left out and why, edit title and
         parts, include or not. Done: tests; clicked in Chromium.
 [ ] R12 Publish analytics drafts from the same place, with or without a form.
@@ -124,3 +124,7 @@ LOG
   publish included. The analytics choice is now kept per form. npm test 103
   pass; flow_check.py and test/guide_check.py (draft to publish, stubbed model,
   terminology and GitHub, 360px) pass. No real pull request was opened.
+- 2026-12-25 R11: "Create case/cohort analytics" panel in the Steps bar: title,
+  case parts, preview, left out and why (app/guide-bar.js); the chosen title
+  goes into the published files. npm test 104 pass; flow_check.py and
+  guide_check.py pass in Chromium (stubbed model, terminology and GitHub).

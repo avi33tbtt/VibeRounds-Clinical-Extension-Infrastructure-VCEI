@@ -40,6 +40,17 @@ def main():
             g.click('text=Skip rules'); state('rules', 'Skipped')
             g.click('text=Include case analytics'); state('case', 'Done')
             g.click('text=Skip cohort analytics'); state('cohort', 'Skipped')
+            # Create: preview, what is left out and why, title and parts.
+            g.click('text=Edit case analytics')
+            panel = step('case').locator('.analytics-panel')
+            panel.locator('text=Weight (kg, LOINC 29463-7)').wait_for(); panel.locator('text=Smoker: no LOINC code.').wait_for()
+            panel.locator('label:has-text("Problems") input').uncheck()
+            panel.locator('text=Shows: Snapshot, Latest values, Labs and vitals, Medications.').wait_for()
+            g.fill('#guide-case-title', 'My weight review')
+            g.click('text=Create cohort analytics'); step('cohort').locator('.analytics-panel').wait_for()  # first click after typing counts
+            assert g.input_value('#guide-case-title') == 'My weight review'
+            g.screenshot(path='/tmp/guide-panels.png', full_page=True)
+            g.click('text=Close cohort analytics'); state('cohort', 'Skipped')
             assert g.locator('.guide button:text-is("Publish draft")').is_disabled()
             g.click('.guide >> text=Next: Verify codes'); g.click('.guide >> text=Verify all codes')
             step('codes').locator('text=Smoker (no code').wait_for()
@@ -50,9 +61,12 @@ def main():
             tree = next(body for path, body in posts if path == 'git/trees')['tree']
             paths = [e['path'] for e in tree]
             assert any('/case/pathways/' in x for x in paths) and not any('/cohort/' in x for x in paths), paths
+            sent = json.dumps(posts)
+            assert 'My weight review' in sent and 'problem-list' not in sent
             assert 'fake-token' not in g.evaluate('JSON.stringify(sessionStorage)')
             g.set_viewport_size({'width': 360, 'height': 800})
             assert g.evaluate('document.documentElement.scrollWidth <= 360')
+            assert g.locator('.analytics-panel').count() == 1
             g.locator('.guide').screenshot(path='/tmp/guide.png')
             g.locator('[aria-label="Question"]').first.fill('Body weight today'); g.keyboard.press('Tab'); state('publish', 'To do')
             assert not errors, errors

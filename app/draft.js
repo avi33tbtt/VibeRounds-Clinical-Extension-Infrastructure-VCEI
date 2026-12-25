@@ -1,16 +1,33 @@
 // The package drafted from the open form, and publishing it. Used by the Form and the Analytics screens.
-import { buildPackage } from './package-build.js';
+import { buildPackage, connectedAnalytics } from './package-build.js';
 import { fromContext } from './export-case.js';
 import { openPullRequest, MARKETPLACE } from './github-pr.js';
 import { codesIn, blockers } from './terminology.js';
 import { getRules, getConflicts, getConnected } from './form-rules.js';
 import { get } from './store.js';
 
-export async function draftPackage() {
+function openDraft() {
   const context = get('context'), questionnaire = get('questionnaire');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
-  if (getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
   const options = fromContext(context, get('formName') ?? questionnaire?.title);
+  return { questionnaire, options };
+}
+
+// What one scope would hold for the open form, whether or not it is included: { title, parts, labs, skipped } or { error }.
+export async function previewAnalytics(scope) {
+  try {
+    const { questionnaire, options } = openDraft(), connected = getConnected();
+    // A skipped scope is previewed with all its parts, which is what including it again gives.
+    const made = await connectedAnalytics(scope, questionnaire, options, connected[scope] === false ? { ...connected, [scope]: true } : connected);
+    return scope === 'case'
+      ? { title: made.pathway.title, parts: made.pathway.layout.map(p => p.title), labs: made.profile.analytic.labs, skipped: made.skipped }
+      : { title: made.module.title, parts: made.module.analytics, labs: made.module.labs, skipped: made.skipped };
+  } catch (e) { return { error: e.message }; }
+}
+
+export async function draftPackage() {
+  if (get('context')?.confirmed && getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
+  const { questionnaire, options } = openDraft();
   return buildPackage({ id: options.key, questionnaire, rules: getRules(), options, connected: getConnected() });
 }
 

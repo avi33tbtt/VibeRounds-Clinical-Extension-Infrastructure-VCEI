@@ -11,6 +11,20 @@ export function assertNoRecords(value, where) {
   for (const v of Object.values(value)) assertNoRecords(v, where);
 }
 
+// The files of one analytics scope ('case' | 'cohort') for a form, with the title the author chose, if any.
+// The preview and the package both come from here, so they cannot differ. Throws when the form has nothing usable.
+export async function connectedAnalytics(scope, questionnaire, options, connected = {}) {
+  const title = connected[`${scope}Title`]?.trim().slice(0, 100);
+  if (scope === 'case') {
+    const made = exportCase(questionnaire, { ...options, parts: connected.case });
+    if (title) made.pathway.title = made.profile.title = title;
+    return made;
+  }
+  const made = await exportCohort(questionnaire, { ...options, key: options.key.slice(0, 31).replace(/-$/, '') });
+  if (title) made.module.title = title;
+  return made;
+}
+
 // -> { manifest, files: [[path, text]], notes: [what was left out] }
 // connected: which analytics go with the form. { case: false | [optional part ids], cohort: false | true }; left out means all.
 export async function buildPackage({ id, version = '0.1.0', questionnaire, rules = [], options, connected = {} }) {
@@ -18,9 +32,9 @@ export async function buildPackage({ id, version = '0.1.0', questionnaire, rules
   const parts = [['questionnaire.json', 'questionnaire', questionnaire]], notes = [];
   if (rules.length) parts.push(['rules.json', 'rules', toPlanDefinition(rules, { id: `${id}-rules`.slice(0, 64), title: `${options?.title || id} alerts (draft)` })]);
   if (options) {
-    if (connected.case !== false) try { const c = exportCase(questionnaire, { ...options, parts: connected.case }); for (const x of c.skipped) notes.push(`Case analytics leave out ${x.text}: ${x.why}.`); parts.push(['case/pathway.json', 'case', c.pathway], ['case/profile.json', 'case', c.profile]); }
+    if (connected.case !== false) try { const c = await connectedAnalytics('case', questionnaire, options, connected); for (const x of c.skipped) notes.push(`Case analytics leave out ${x.text}: ${x.why}.`); parts.push(['case/pathway.json', 'case', c.pathway], ['case/profile.json', 'case', c.profile]); }
     catch (e) { notes.push(`No case files: ${e.message}`); }
-    if (connected.cohort !== false) try { const c = await exportCohort(questionnaire, { ...options, key: options.key.slice(0, 31).replace(/-$/, '') }); for (const x of c.skipped) notes.push(`Cohort analytics leave out ${x.text}: ${x.why}.`); parts.push(['cohort/module.json', 'cohort', c.module], ['cohort/rules.json', 'cohort', c.pack]); }
+    if (connected.cohort !== false) try { const c = await connectedAnalytics('cohort', questionnaire, options, connected); for (const x of c.skipped) notes.push(`Cohort analytics leave out ${x.text}: ${x.why}.`); parts.push(['cohort/module.json', 'cohort', c.module], ['cohort/rules.json', 'cohort', c.pack]); }
     catch (e) { notes.push(`No cohort files: ${e.message}`); }
   }
   const files = [], listed = [];

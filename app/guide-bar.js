@@ -1,7 +1,8 @@
 // The guided steps bar on the Form screen. guide.js decides the states; this draws them.
 import { guideSteps } from './guide.js';
-import { draftPackage, publishCodes, publishDraft } from './draft.js';
+import { draftPackage, previewAnalytics, publishCodes, publishDraft } from './draft.js';
 import { blockers, verify, keyOf } from './terminology.js';
+import { CASE_PARTS } from './export-case.js';
 import { getRules, getConnected, setConnected } from './form-rules.js';
 import { get, set, h, busy } from './store.js';
 
@@ -32,11 +33,49 @@ export function guideBar(key, goTo, verified) {
     return b;
   };
 
+  // Scopes whose panel is open. Title and part choices are kept with the form, so publishing uses them.
+  const open = new Set();
+  function panel(id, view) {
+    const connected = getConnected(key), skipped = connected[id] === false;
+    const box = h('div', { className: 'analytics-panel' });
+    if (view.error) {
+      box.append(h('p', { textContent: `No ${id} files can be made: ${view.error}` }));
+      return box;
+    }
+    const title = h('input', { id: `guide-${id}-title`, value: connected[`${id}Title`] ?? view.title, maxLength: 100 });
+    title.oninput = () => setConnected({ ...getConnected(key), [`${id}Title`]: title.value }, key);
+    // Redrawn only after a publish, to ask for a new one; redrawing on every edit would swallow the next click.
+    title.onchange = () => { if (state().pr || !title.value.trim()) refresh(); };
+    box.append(h('label', {}, 'Title', title));
+    if (id === 'case') {
+      const boxes = CASE_PARTS.map(p => {
+        const input = h('input', { id: `guide-part-${p.id}`, type: 'checkbox', value: p.id, disabled: skipped,
+          checked: !Array.isArray(connected.case) || connected.case.includes(p.id) });
+        input.onchange = () => {
+          setConnected({ ...getConnected(key), case: boxes.filter(b => b.input.checked).map(b => b.input.value) }, key);
+          refresh();
+        };
+        return { input, el: h('label', {}, input, ` ${p.title}`) };
+      });
+      box.append(h('fieldset', {}, h('legend', { textContent: skipped ? 'Parts (include case analytics to choose)' : 'Parts' }),
+        ...boxes.map(b => b.el), h('p', { textContent: 'The latest values of the form’s labs are always included.' })));
+    }
+    const list = items => h('ul', {}, ...items.map(textContent => h('li', { textContent })));
+    box.append(h('h4', { textContent: 'Preview' }), h('p', { textContent: `Shows: ${view.parts.join(', ')}.` }),
+      list(view.labs.map(l => `${l.name.replaceAll('_', ' ')} (${l.unit}, LOINC ${l.loinc})`)),
+      h('h4', { textContent: 'Left out' }),
+      view.skipped.length ? list(view.skipped.map(s => `${s.text}: ${s.why}.`)) : h('p', { textContent: 'No question is left out.' }),
+      h('p', { textContent: 'Draft. No thresholds or goals. Not clinician reviewed.' }));
+    return box;
+  }
+
   let turn = 0;
   async function refresh() {
     const mine = ++turn, codes = publishCodes();
     let built = {}, problem = '';
     try { built = await draftPackage(); } catch (e) { problem = e.message; }
+    const views = {};
+    for (const id of open) views[id] = await previewAnalytics(id);
     if (mine !== turn) return; // a newer change is being drawn
     const { pr } = state(), signature = JSON.stringify(built.manifest ?? null);
     const { steps, next } = guideSteps({ rules: getRules(key).length, decided: state(), connected: getConnected(key),
@@ -49,9 +88,11 @@ export function guideBar(key, goTo, verified) {
       if (s.id === 'rules') return [button('Go to rules', () => jump(goTo.rules)),
         ...(s.state === 'todo' ? [button('Skip rules', () => decide('rules', 'skip'))] : [])];
       if (s.id === 'case' || s.id === 'cohort') return [
+        button(open.has(s.id) ? `Close ${s.id} analytics` : `${s.state === 'done' ? 'Edit' : 'Create'} ${s.id} analytics`,
+          () => { if (!open.delete(s.id)) open.add(s.id); refresh(); }, { id: `guide-open-${s.id}` }),
         ...(s.state === 'todo' || s.state === 'skipped' ? [button(`Include ${s.id} analytics`, () => decide(s.id, 'include'))] : []),
         ...(s.state !== 'skipped' ? [button(`Skip ${s.id} analytics`, () => decide(s.id, 'skip'))] : []),
-        h('a', { href: '#analytics', textContent: 'Details' })];
+        ...(views[s.id] ? [panel(s.id, views[s.id])] : [])];
       if (s.id === 'codes') return s.state === 'done' || !codes.length ? [] : [button('Verify all codes', b => busy(b, said, async () => {
         const results = get('codes') ?? {};
         for (const c of publishCodes()) results[keyOf(c)] = await verify(c);
@@ -80,9 +121,11 @@ export function guideBar(key, goTo, verified) {
       return row;
     });
     const title = steps.find(s => s.id === next)?.title;
+    const focused = el.contains(document.activeElement) ? document.activeElement.id : '';
     el.replaceChildren(h('h3', { textContent: 'Steps' }),
       ...(next ? [button(`Next: ${title}`, () => next === 'rules' ? jump(goTo.rules) : jump(places[next]), { className: 'primary' })] : []),
       h('ol', {}, ...list), said);
+    if (focused) el.querySelector(`#${focused}`)?.focus({ preventScroll: true });
   }
   return { el, refresh };
 }

@@ -11,7 +11,7 @@ onScreen('analytics', main => {
   const parts = CASE_PARTS.map(p => ({ id: p.id, ...box(p.title, !Array.isArray(chosen.case) || chosen.case.includes(p.id)) }));
   const cohort = box('Connected cohort analytics (overview)', chosen.cohort !== false);
   const save = async () => {
-    setConnected({ case: cases.input.checked && parts.filter(p => p.input.checked).map(p => p.id), cohort: cohort.input.checked });
+    setConnected({ ...getConnected(), case: cases.input.checked && parts.filter(p => p.input.checked).map(p => p.id), cohort: cohort.input.checked });
     parts.forEach(p => { p.input.disabled = !cases.input.checked; });
     try {
       const { manifest, notes: left } = await draftPackage();
