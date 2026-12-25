@@ -65,6 +65,15 @@ th { background: var(--tint); color: var(--muted); font-size: 12px; font-weight:
 th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 figure { margin: 16px 0; } figure svg { width: 100%; max-width: 30rem; height: auto; }
 
+.guide ol { padding: 0; list-style-position: inside; }
+.guide li { margin: 0 0 8px; padding: 10px 16px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.guide li[aria-current] { border-color: var(--accent); }
+.guide li p { margin: 2px 0 0; }
+.guide li button, .guide li a { margin: 8px 8px 0 0; }
+.guide .state { margin-left: 6px; padding: 1px 8px; border-radius: 20px; font-size: 12px; background: var(--tint); color: var(--muted); }
+.guide .done { background: var(--accent-l); color: var(--accent); }
+.guide .blocked { background: var(--warn-l); color: var(--warn); }
+
 @media (max-width: 760px) {
   header { padding: 8px 14px; } header p { margin-left: 0; border-radius: var(--r-sm); }
   nav { padding: 0 6px; } main { padding: 20px 14px 40px; }

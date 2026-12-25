@@ -1,17 +1,7 @@
 // Download of the drafted package as a ZIP.
-import { buildPackage } from './package-build.js';
-import { fromContext } from './export-case.js';
 import { zip } from './zip.js';
-import { getRules, getConflicts } from './form-rules.js';
-import { get, h, onScreen } from './store.js';
-
-export async function draftPackage() {
-  const context = get('context'), questionnaire = get('questionnaire');
-  if (!context?.confirmed) throw new Error('Confirm a context first.');
-  if (getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
-  const options = fromContext(context, get('formName') ?? questionnaire?.title);
-  return buildPackage({ id: options.key, questionnaire, rules: getRules(), options, connected: get('connected') ?? {} });
-}
+import { draftPackage } from './draft.js';
+import { h, onScreen } from './store.js';
 
 onScreen('analytics', main => {
   const status = h('p', { role: 'status' }), out = h('div');

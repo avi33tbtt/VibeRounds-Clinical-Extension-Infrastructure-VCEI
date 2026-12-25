@@ -1,16 +1,17 @@
 // Analytics and publish > Connected analytics: choose what goes with the form, and see what will be left out.
 import { CASE_PARTS } from './export-case.js';
-import { draftPackage } from './download.js';
-import { get, set, h, onScreen } from './store.js';
+import { draftPackage } from './draft.js';
+import { getConnected, setConnected } from './form-rules.js';
+import { h, onScreen } from './store.js';
 
 onScreen('analytics', main => {
-  const chosen = get('connected') ?? {}, notes = h('div', { role: 'status' });
+  const chosen = getConnected(), notes = h('div', { role: 'status' });
   const box = (text, checked) => { const input = h('input', { type: 'checkbox', checked }); return { input, label: h('label', {}, input, ` ${text}`) }; };
   const cases = box('Connected case analytics (the latest values of the form’s labs are always included)', chosen.case !== false);
   const parts = CASE_PARTS.map(p => ({ id: p.id, ...box(p.title, !Array.isArray(chosen.case) || chosen.case.includes(p.id)) }));
   const cohort = box('Connected cohort analytics (overview)', chosen.cohort !== false);
   const save = async () => {
-    set('connected', { case: cases.input.checked && parts.filter(p => p.input.checked).map(p => p.id), cohort: cohort.input.checked });
+    setConnected({ case: cases.input.checked && parts.filter(p => p.input.checked).map(p => p.id), cohort: cohort.input.checked });
     parts.forEach(p => { p.input.disabled = !cases.input.checked; });
     try {
       const { manifest, notes: left } = await draftPackage();

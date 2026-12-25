@@ -5,6 +5,7 @@ import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
 import { openForm, getRules, setRules } from './form-rules.js';
+import { guideBar } from './guide-bar.js';
 import { ruleQuestions, askForRules, checkSuggestions, applyRules, isApplied } from './suggest-rules.js';
 import { DRAFT_LABEL, LEVELS, evidenceLabel } from './rules.js';
 import { get, set, drop, h, busy, onScreen } from './store.js';
@@ -33,8 +34,11 @@ onScreen('form', main => {
       ? h('ul', {}, ...rules.map(r => h('li', { textContent: `${r.title}: ${r.code.code} ${r.op} ${r.value} ${r.unit} (${r.level}). ${r.message} ${evidenceLabel(r)}.` })))
       : h('p', { textContent: 'None.' }), h('p', {}, h('a', { href: '#rules', textContent: 'Edit on the Rules screen' })));
   };
+  let shown;
+  const itemsHead = h('h3', { textContent: 'Items', tabIndex: -1 }), rulesHead = h('h3', { textContent: 'Rules', tabIndex: -1 });
+  const guide = guideBar(key, { draft: itemsHead, rules: rulesHead }, () => draw(shown));
   const showSuggested = spec => {
-    showRules();
+    showRules(); guide.refresh();
     const raw = get(`suggested.${key}`);
     if (!raw) return suggested.replaceChildren();
     const { rules, dropped } = checkSuggestions(raw, ruleQuestions(spec));
@@ -78,6 +82,7 @@ onScreen('form', main => {
   };
 
   function draw(spec) {
+    shown = spec;
     const save = () => { set(key, spec); openForm(key, compile(spec), selected.name); preview(); showSuggested(spec); };
     const field = (label, target, name, props = {}) => {
       const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
@@ -129,9 +134,9 @@ onScreen('form', main => {
     });
     save();
     out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
-      h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
-      h('h3', { textContent: 'Rules' }), onForm, suggest, suggested, said,
-      h('h3', { textContent: 'Items' }), check, field('Form title', spec, 'title'),
+      guide.el, h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
+      rulesHead, onForm, suggest, suggested, said,
+      itemsHead, check, field('Form title', spec, 'title'),
       ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
         button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string', kind: 'other', system: codings().other }))]));
   }

@@ -10,7 +10,7 @@ globalThis.sessionStorage = Object.defineProperties({}, {
 globalThis.document = { addEventListener() {} };
 const { set } = await import('../app/store.js');
 const { getRules, setRules, getConflicts, setConflicts, openForm, currentForm, dropDraftedForms } = await import('../app/form-rules.js');
-const { draftPackage } = await import('../app/download.js');
+const { draftPackage } = await import('../app/draft.js');
 const { draftEmrForm } = await import('../app/download-emr.js');
 const { compile, withIds } = await import('../app/questionnaire.js');
 

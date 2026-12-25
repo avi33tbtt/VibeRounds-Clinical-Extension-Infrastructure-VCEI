@@ -64,7 +64,7 @@ TRACKER
 [x] R4  Review list: each suggestion with tick box, editable value, level and
         message, then "Apply selected". No duplicates; applied rules show on
         the form and on the Rules screen. Done: clicked in Chromium.
-[ ] R10 Guided steps bar on the Form screen (the New path above): state of each
+[x] R10 Guided steps bar on the Form screen (the New path above): state of each
         step, "Next" button, skip allowed. Publish from the same place.
         Done: clicked in Chromium from draft to publish (fake GitHub).
 [ ] R11 From that bar, "Create case analytics" and "Create cohort analytics"
@@ -120,3 +120,7 @@ LOG
 - 2026-12-25 R4: review list with ticks, edits and "Apply selected". npm test
   98 pass; clicked in Chromium (stubbed model): apply, bad value, edits kept,
   Rules screen, 360px width. flow_check.py passes.
+- 2026-12-25 R10: Steps bar on the Form screen (app/guide.js, app/guide-bar.js),
+  publish included. The analytics choice is now kept per form. npm test 103
+  pass; flow_check.py and test/guide_check.py (draft to publish, stubbed model,
+  terminology and GitHub, 360px) pass. No real pull request was opened.

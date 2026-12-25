@@ -53,7 +53,7 @@ def run(steps):
                 ok = lambda r: r.fulfill(json={'parameter': [{'name': 'result', 'valueBoolean': '0-0' not in r.request.url}]}, headers={'access-control-allow-origin': '*'})
                 g.route('https://tx.fhir.org/**', ok)
                 g.fill('fieldset >> nth=0 >> label:has-text("Code") >> nth=-1 >> input', '0-0'); g.keyboard.press('Tab')
-                g.click('text=Verify codes'); g.wait_for_selector('text=FALSE CODE')
+                g.click('button:text-is("Verify codes")'); g.wait_for_selector('text=FALSE CODE')
                 screen('Analytics and publish'); g.click('text=Verify all codes'); g.wait_for_selector('text=Publishing is blocked')
                 g.wait_for_selector('text=0-0 is FALSE')
             if steps >= 6:
@@ -69,4 +69,5 @@ def run(steps):
         srv.terminate(); srv.wait()
     print('flow check OK, steps', steps)
 
-run(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
+if __name__ == "__main__":
+    run(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
