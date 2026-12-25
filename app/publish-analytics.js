@@ -1,6 +1,7 @@
 // Published form of a saved analytic (fhir/analytics/<scope>-<id>.json): it names app analytics to run, no more.
 // Records drafted from a form are not listed here: they travel as that form's links.
-export const publishable = items => (items ?? []).filter(i => i.picked && !i.formId && i.status !== 'needs-app-change' && i.runsAs?.length);
+export const runnable = items => (items ?? []).filter(i => !i.formId && i.status !== 'needs-app-change' && i.runsAs?.length);
+export const publishable = items => runnable(items).filter(i => i.picked);
 
 export function analyticRecord(item, form) {
   const { id, scope, title, intent, disease, runsAs, status, requires, missing } = item;

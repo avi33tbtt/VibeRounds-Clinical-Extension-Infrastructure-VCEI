@@ -56,10 +56,15 @@ def main():
             step('codes').locator('text=Smoker (no code').wait_for()
             g.locator('fieldset:has([aria-label="Question"])').nth(1).locator('label:has-text("Code system") input').fill(''); g.keyboard.press('Tab')
             state('codes', 'Done')
+            # A saved analytic made without a form is ticked next to Publish.
+            g.evaluate('''sessionStorage.setItem("vcei.items", JSON.stringify([{id: "vcei-t2d-gaps", scope: "case", title: "Care gaps", disease: "Type 2 diabetes", runsAs: ["care-gaps"], status: "ready"}]))''')
+            g.locator('[aria-label="Question"]').first.fill('Body weight'); g.keyboard.press('Tab')
+            g.check('#guide-pick-case-vcei-t2d-gaps')
             g.fill('#guide-token', 'fake-token'); g.click('.guide button:text-is("Publish draft")'); state('publish', 'Done'); state('merge', 'To do')
             assert step('merge').locator('a').get_attribute('href') == 'https://example.test/pr/7'
             tree = next(body for path, body in posts if path == 'git/trees')['tree']
             paths = [e['path'] for e in tree]
+            assert 'fhir/analytics/case-vcei-t2d-gaps.json' in paths, paths
             assert any('/case/pathways/' in x for x in paths) and not any('/cohort/' in x for x in paths), paths
             sent = json.dumps(posts)
             assert 'My weight review' in sent and 'problem-list' not in sent
@@ -69,6 +74,15 @@ def main():
             assert g.locator('.analytics-panel').count() == 1
             g.locator('.guide').screenshot(path='/tmp/guide.png')
             g.locator('[aria-label="Question"]').first.fill('Body weight today'); g.keyboard.press('Tab'); state('publish', 'To do')
+            # With no form at all, the Analytics screen publishes the ticked analytic alone.
+            g.evaluate('["questionnaire", "current", "selected"].forEach(k => sessionStorage.removeItem("vcei." + k))')
+            g.evaluate('Object.keys(sessionStorage).filter(k => k.startsWith("vcei.form.")).forEach(k => sessionStorage.removeItem(k))')
+            posts.clear()
+            g.click('nav >> text="Library"'); g.click('nav >> text="Form builder"'); g.click('main >> a:text("Analytics and publish")')
+            assert g.is_checked('#publish-pick-case-vcei-t2d-gaps')
+            g.fill('#token', 'fake-token'); g.click('main button:text-is("Publish draft")'); g.wait_for_selector('main >> text=Pull request #7')
+            paths = [e['path'] for path, body in posts if path == 'git/trees' for e in body['tree']]
+            assert paths == ['fhir/analytics/case-vcei-t2d-gaps.json', 'fhir/manifest.json', 'catalog.json'], paths
             assert not errors, errors
             b.close()
     finally:

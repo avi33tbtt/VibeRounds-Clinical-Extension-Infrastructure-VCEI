@@ -25,7 +25,7 @@ export function guideSteps({ rules = 0, decided = {}, connected = {}, links = {}
   const stop = problem || (steps[4].state !== 'done' ? 'The codes must be verified first.' : '');
   steps.push(published ? step('publish', 'Publish draft', 'done', `Pull request #${pr.number} opened.`)
     : stop ? step('publish', 'Publish draft', 'blocked', stop)
-      : step('publish', 'Publish draft', 'todo', pr ? `The form changed after pull request #${pr.number}. Publish again.` : 'Opens a pull request.'));
+      : step('publish', 'Publish draft', 'todo', pr ? `The draft changed after pull request #${pr.number}. Publish again.` : 'Opens a pull request.'));
   steps.push(published ? step('merge', 'Owner merges', 'todo', `Waiting for pull request #${pr.number}. Not visible in the Marketplace until it is merged.`)
     : step('merge', 'Owner merges', 'blocked', 'Publish first. Nothing is visible in the Marketplace until its pull request is merged.'));
   return { steps, next: steps.find(s => s.state === 'todo' || s.state === 'blocked')?.id };

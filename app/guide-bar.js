@@ -3,6 +3,8 @@ import { guideSteps } from './guide.js';
 import { draftPackage, previewAnalytics, publishCodes, publishDraft } from './draft.js';
 import { blockers, verify, keyOf } from './terminology.js';
 import { CASE_PARTS } from './export-case.js';
+import { analyticsPicker } from './analytics-picker.js';
+import { publishable } from './publish-analytics.js';
 import { getRules, getConnected, setConnected } from './form-rules.js';
 import { get, set, h, busy } from './store.js';
 
@@ -77,7 +79,7 @@ export function guideBar(key, goTo, verified) {
     const views = {};
     for (const id of open) views[id] = await previewAnalytics(id);
     if (mine !== turn) return; // a newer change is being drawn
-    const { pr } = state(), signature = JSON.stringify(built.manifest ?? null);
+    const { pr } = state(), signature = JSON.stringify([built.manifest ?? null, publishable(get('items'))]);
     const { steps, next } = guideSteps({ rules: getRules(key).length, decided: state(), connected: getConnected(key),
       links: built.manifest?.links, notes: built.notes, codes: codes.length, bad: blockers(codes, get('codes')),
       pr, current: pr?.signature === signature, problem });
@@ -99,15 +101,15 @@ export function guideBar(key, goTo, verified) {
         set('codes', results); verified();
       }))];
       if (s.id === 'publish') {
-        if (s.state === 'done') return [link()];
+        if (s.state === 'done') return [link(), analyticsPicker('guide', refresh)];
         const publish = button('Publish draft', b => busy(b, said, async () => {
           const made = await publishDraft({ token: token.value });
           token.value = '';
-          set(`guide.${key}`, { ...state(), pr: { url: made.url, number: made.number, signature: JSON.stringify(made.manifest) } });
+          set(`guide.${key}`, { ...state(), pr: { url: made.url, number: made.number, signature: JSON.stringify([made.manifest, made.analytics]) } });
           await refresh();
         }), { className: 'primary' });
         publish.disabled = s.state === 'blocked';
-        return [h('label', { htmlFor: 'guide-token', textContent: 'Your fine-grained GitHub token (Contents and Pull requests: write)' }), token, publish];
+        return [analyticsPicker('guide', refresh), h('label', { htmlFor: 'guide-token', textContent: 'Your fine-grained GitHub token (Contents and Pull requests: write)' }), token, publish];
       }
       return s.state === 'todo' ? [link()] : [];
     };

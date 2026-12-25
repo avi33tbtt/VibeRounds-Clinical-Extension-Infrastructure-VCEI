@@ -1,5 +1,6 @@
 import { MARKETPLACE } from './github-pr.js';
 import { publishCodes, publishDraft } from './draft.js';
+import { analyticsPicker } from './analytics-picker.js';
 import { blockers, verify, keyOf } from './terminology.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
@@ -30,12 +31,14 @@ onScreen('analytics', main => {
     const pr = await publishDraft({ token: token.value, repo: repo.value.trim() });
     token.value = '';
     link.append(h('a', { href: pr.url, textContent: `Pull request #${pr.number}`, target: '_blank', rel: 'noopener noreferrer' }),
-      h('ol', {}, ...['Review and merge the pull request. The apps cannot see it before that.',
+      h('ol', {}, ...(!pr.manifest ? ['Review and merge the pull request. The apps cannot see it before that.',
+        'In the Case or Cohort app, sync the Marketplace to get the analytics.'] : ['Review and merge the pull request. The apps cannot see it before that.',
         'In the Case or Cohort app, sync the Marketplace and install the form. Its connected analytics install with it.',
-        'Case app: open a case, then Clinical forms. Cohort app: Analytics, then Forms and connected analytics.'].map(t => h('li', { textContent: t }))));
+        'Case app: open a case, then Clinical forms. Cohort app: Analytics, then Forms and connected analytics.']).map(t => h('li', { textContent: t }))));
   });
   main.append(h('h3', { textContent: 'Publish draft' }),
+    h('p', { textContent: 'Publishes the open form, if there is one, and the ticked analytics.' }),
     h('label', { htmlFor: 'repo', textContent: 'Marketplace repository' }), repo,
     h('label', { htmlFor: 'token', textContent: 'Your fine-grained GitHub token (Contents and Pull requests: write)' }), token,
-    open, said, link);
+    analyticsPicker('publish'), open, said, link);
 });

@@ -1,9 +1,10 @@
-// The package drafted from the open form, and publishing it. Used by the Form and the Analytics screens.
+// The package drafted from the open form, and publishing it with the ticked analytics, or those alone. Used by the Form and the Analytics screens.
 import { buildPackage, connectedAnalytics } from './package-build.js';
 import { fromContext } from './export-case.js';
 import { openPullRequest, MARKETPLACE } from './github-pr.js';
 import { codesIn, blockers } from './terminology.js';
 import { getRules, getConflicts, getConnected } from './form-rules.js';
+import { publishable } from './publish-analytics.js';
 import { get } from './store.js';
 
 function openDraft() {
@@ -35,9 +36,11 @@ export async function draftPackage() {
 export const publishCodes = () => codesIn(get('context'),
   Object.keys(sessionStorage).filter(k => k.startsWith('vcei.form.')).map(k => get(k.slice(5))));
 
-export async function publishDraft({ token, repo = MARKETPLACE }) {
+export async function publishDraft({ token, repo = MARKETPLACE }, fetcher) {
+  const analytics = publishable(get('items'));
+  if (!get('questionnaire') && !analytics.length) throw new Error('Draft a form or tick at least one saved analytic.');
   const codes = publishCodes();
   if (!codes.length || blockers(codes, get('codes')).length) throw new Error('Verify every code first.');
-  const { manifest, files } = await draftPackage();
-  return { ...await openPullRequest({ token, repo, manifest, files }), manifest };
+  const { manifest, files } = get('questionnaire') ? await draftPackage() : {};
+  return { ...await openPullRequest({ token, repo, manifest, files, analytics }, fetcher), manifest, analytics };
 }

@@ -70,7 +70,7 @@ TRACKER
 [x] R11 From that bar, "Create case analytics" and "Create cohort analytics"
         connected to the form: preview, what is left out and why, edit title and
         parts, include or not. Done: tests; clicked in Chromium.
-[ ] R12 Publish analytics drafts from the same place, with or without a form.
+[x] R12 Publish analytics drafts from the same place, with or without a form.
         Done: fake-GitHub tests for both.
 [ ] R5  "Marketplace" screen: Sync button lists FHIR forms (fhir/forms) and EMR
         forms (emr/forms) with title, version, status, rule count. Add
@@ -128,3 +128,7 @@ LOG
   case parts, preview, left out and why (app/guide-bar.js); the chosen title
   goes into the published files. npm test 104 pass; flow_check.py and
   guide_check.py pass in Chromium (stubbed model, terminology and GitHub).
+- 2026-12-25 R12: Publish (Steps bar and Analytics screen) sends the ticked saved
+  analytics with the form, or alone when there is no form. npm test 107 pass
+  (fake GitHub, both cases); flow_check.py and guide_check.py pass in Chromium.
+  No real pull request was opened.

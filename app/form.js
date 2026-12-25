@@ -12,7 +12,8 @@ import { get, set, drop, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
   const context = get('context'), selected = get('selected');
-  if (!context?.confirmed || !selected) return main.append(h('p', {}, 'Open a form from the ', h('a', { href: '#map', textContent: 'map' }), ' first.'));
+  if (!context?.confirmed || !selected) return main.append(h('p', {}, 'Open a form from the ', h('a', { href: '#map', textContent: 'map' }), ' first.'),
+    h('p', {}, 'Saved analytics can be published without a form on ', h('a', { href: '#analytics', textContent: 'Analytics and publish' }), '.'));
   const key = `form.${selected.audience}.${selected.name}`;
   const status = h('p', { role: 'status' }), out = h('div');
   const go = h('button', { className: 'primary', textContent: get(key) ? 'Draft again (replaces edits)' : 'Draft this form' });
