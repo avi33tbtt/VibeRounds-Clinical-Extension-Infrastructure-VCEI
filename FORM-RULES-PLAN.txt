@@ -1,0 +1,75 @@
+FORM RULES, CHARTS AND MARKETPLACE EDITING: PLAN AND TRACKER (2026-12-25)
+Prototype. Synthetic data only. Not for clinical use.
+
+HOW TO USE
+Say "do next". Do the first [ ] task: one task per turn, run npm test, mark [x]
+only if really checked ([!] = blocked, say why), add a Log line, commit with the
+task ID, push.
+Token: given by the owner in chat, used as env var GH_TOKEN. NEVER write it
+into any file, commit, remote URL or log.
+
+GOALS
+1. A drafted form gets rules: suggest, review, pick, apply.
+2. Charts are on unless turned off.
+3. List the Marketplace forms, open one, edit it, publish it as a new version.
+
+WHAT THE CODE DOES TODAY (read, not clicked in a browser)
+- Form drafting asks the model for questions only. Rules are added by hand on
+  the Rules screen (blank rule or DM2 demo). So new forms have no rules.
+- Rules are one list per tab ("rules"), not per form: they can follow you into
+  another form's package.
+- Charts: the model is not asked for them and the default is "none"
+  (form.js, questionnaire.js).
+- Nothing in Studio reads a form back from the Marketplace.
+
+DECISIONS (defaults; owner may change)
+- A suggested rule is a draft. Ticking it means "use it", not "reviewed".
+  It stays "LLM draft, not reviewed" until it has a source and a reviewer.
+  The model may not fill those two fields.
+- Nothing is ticked by default.
+- Rules only on numeric questions that have a code and a unit.
+- A chart the user set to "none" stays off. A form opened from the Marketplace
+  keeps its own chart settings.
+- Marketplace reads are public (no token). Every file is checked against its
+  manifest sha256 and length (Marketplace CONTRACT.md).
+- Editing never overwrites a version: same id, higher version, pull request.
+- What Studio cannot edit is kept unchanged, or publishing stops and names it.
+
+TRACKER
+[ ] R1  Charts on by default for numeric questions (builder, compile, preview).
+        Done: tests show default = trend, "none" respected.
+[ ] R2  Keep rules with their form. Switching forms, Combine, Medicines, Test,
+        package and EMR export use that form's rules. Done: test with two forms,
+        no leak.
+[ ] R3  "Suggest rules" on the Form screen: model drafts rules from the form's
+        numeric coded questions. Drop any rule whose code or unit is not on the
+        form, or that fails toPlanDefinition; say what was dropped.
+        Done: tests with a stubbed model.
+[ ] R4  Review list: each suggestion with tick box, editable value, level and
+        message, then "Apply selected". No duplicates; applied rules show on
+        the form and on the Rules screen. Done: clicked in Chromium.
+[ ] R5  "Marketplace" screen: Sync button lists FHIR forms (fhir/forms) and EMR
+        forms (emr/forms) with title, version, status, rule count. Add
+        raw.githubusercontent.com to the CSP. Done: tests including a bad
+        checksum, and one real sync.
+[ ] R6  Open a FHIR form for editing: Questionnaire -> builder, PlanDefinition
+        -> rules, keep id, version, links and context. Done: open then export
+        with no edit loses nothing (dm2-monitoring).
+[ ] R7  Same for EMR forms (vcei-form/1), including showWhen, calculate,
+        importance, audience and field rules. Done: round trip of both
+        published EMR forms is unchanged.
+[ ] R8  Publish the edited form as a new version (both kinds), carrying links
+        forward in manifest, catalog.json and emr/links.json. Done: fake-GitHub
+        tests; Marketplace CI scripts pass on the output.
+[ ] R9  End to end in Chromium: draft, suggest, apply, publish, sync, open,
+        edit, republish. A real pull request only with the owner's yes.
+
+NOTES FOR LATER TASKS
+- Marketplace EMR form vcei-hypertension-bp 0.1.0 has no rules: good R7/R9 case.
+- Forms opened from the Marketplace have no saved context: build it from the
+  form (EMR "contexts"; FHIR linked profile or module) and ask to confirm.
+- Studio drafts live in the browser tab only. Sync again after closing it.
+
+LOG
+- 2026-12-25 R0: plan written after reading VCEI and Marketplace code.
+  npm test: 90 pass, 0 fail. Marketplace pull request #7 is merged.
