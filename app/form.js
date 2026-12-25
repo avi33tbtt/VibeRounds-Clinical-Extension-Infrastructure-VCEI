@@ -5,7 +5,9 @@ import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
 import { openForm } from './form-rules.js';
-import { get, set, h, busy, onScreen } from './store.js';
+import { ruleQuestions, askForRules, checkSuggestions } from './suggest-rules.js';
+import { DRAFT_LABEL } from './rules.js';
+import { get, set, drop, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
   const context = get('context'), selected = get('selected');
@@ -22,8 +24,20 @@ onScreen('form', main => {
   };
   frame.onload = preview;
 
+  // The model's answer is kept as it came and checked against the form each time it is shown.
+  const suggested = h('div');
+  const showSuggested = spec => {
+    const raw = get(`suggested.${key}`);
+    if (!raw) return suggested.replaceChildren();
+    const { rules, dropped } = checkSuggestions(raw, ruleQuestions(spec));
+    suggested.replaceChildren(
+      h('p', { textContent: rules.length ? 'Suggestions only. They are not rules of this form yet.' : 'No usable suggestion.' }),
+      h('ul', {}, ...rules.map(r => h('li', { textContent: `${r.title}: ${r.code.code} ${r.op} ${r.value} ${r.unit} (${r.level}). ${r.message} ${DRAFT_LABEL}.` }))),
+      ...(dropped.length ? [h('p', { textContent: 'Dropped:' }), h('ul', {}, ...dropped.map(textContent => h('li', { textContent })))] : []));
+  };
+
   function draw(spec) {
-    const save = () => { set(key, spec); openForm(key, compile(spec), selected.name); preview(); };
+    const save = () => { set(key, spec); openForm(key, compile(spec), selected.name); preview(); showSuggested(spec); };
     const field = (label, target, name, props = {}) => {
       const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
       input.onchange = () => { target[name] = input.value; save(); if (name === 'code' || name === 'system') draw(spec); };
@@ -66,15 +80,22 @@ onScreen('form', main => {
         ...(x.system?.trim() || x.code?.trim() ? [codeStatus(x)] : []),
         button('Remove', () => g.items.splice(g.items.indexOf(x), 1)));
     };
+    const suggest = h('button', { textContent: 'Suggest rules' });
+    suggest.onclick = () => busy(suggest, status, async () => {
+      set(`suggested.${key}`, await askForRules(load(), context, ruleQuestions(spec)));
+      showSuggested(spec);
+    });
     save();
     out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
       h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
+      h('h3', { textContent: 'Rules' }), suggest, suggested,
       h('h3', { textContent: 'Items' }), check, field('Form title', spec, 'title'),
       ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
         button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string', kind: 'other', system: codings().other }))]));
   }
   const generate = () => busy(go, status, async () => {
     const spec = await askJson(load(), `Form "${selected.name}" (${selected.audience === 'emr' ? 'for clinicians in an EMR' : 'for the patient at home'}). Purpose: ${selected.reason}. Context: ${JSON.stringify(context)}. At most 20 items. Units in UCUM. ${codingPrompt()} Codes only where confident.`, FORM);
+    drop(`suggested.${key}`); // they belonged to the replaced draft
     draw(withIds(withDefaults(spec)));
   });
   go.onclick = generate;

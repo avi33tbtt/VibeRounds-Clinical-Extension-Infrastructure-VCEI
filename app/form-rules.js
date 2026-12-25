@@ -17,5 +17,5 @@ export function openForm(id, questionnaire, name) {
 // A context change drops the drafted forms, so their rules and compiled output go too.
 export function dropDraftedForms() {
   if (currentForm().startsWith('form.')) { drop('current'); drop('questionnaire'); }
-  drop('form'); drop('rules.form.'); drop('conflicts.form.');
+  drop('form'); drop('rules.form.'); drop('conflicts.form.'); drop('suggested.form.');
 }

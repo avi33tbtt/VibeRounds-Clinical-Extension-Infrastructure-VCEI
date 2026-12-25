@@ -57,7 +57,7 @@ TRACKER
 [x] R2  Keep rules with their form. Switching forms, Combine, Medicines, Test,
         package and EMR export use that form's rules. Done: test with two forms,
         no leak.
-[ ] R3  "Suggest rules" on the Form screen: model drafts rules from the form's
+[x] R3  "Suggest rules" on the Form screen: model drafts rules from the form's
         numeric coded questions. Drop any rule whose code or unit is not on the
         form, or that fails toPlanDefinition; say what was dropped.
         Done: tests with a stubbed model.
@@ -114,3 +114,6 @@ LOG
   (app/form-rules.js). npm test 93 pass; two-form check, Combine and Medicines
   clicked in Chromium; flow_check.py 6 steps pass. test/app_check.py fails
   before and after this change (it expects 10 screens): not fixed here.
+- 2026-12-25 R3: "Suggest rules" on the Form screen (app/suggest-rules.js).
+  Suggestions are only listed; applying them is R4. npm test 96 pass; stubbed
+  model in Chromium and flow_check.py pass. Not tried with a real model.
