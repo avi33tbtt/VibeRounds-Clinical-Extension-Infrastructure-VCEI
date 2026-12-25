@@ -5,6 +5,7 @@ import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
 import { openForm, getRules, setRules } from './form-rules.js';
+import { lockedActions } from './market-open.js';
 import { guideBar } from './guide-bar.js';
 import { ruleQuestions, askForRules, checkSuggestions, applyRules, isApplied } from './suggest-rules.js';
 import { DRAFT_LABEL, LEVELS, evidenceLabel } from './rules.js';
@@ -12,9 +13,11 @@ import { get, set, drop, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
   const context = get('context'), selected = get('selected');
-  if (!context?.confirmed || !selected) return main.append(h('p', {}, 'Open a form from the ', h('a', { href: '#map', textContent: 'map' }), ' first.'),
+  // A form opened from the Marketplace needs no context or map, and is never redrafted.
+  const opened = selected?.audience === 'market' ? get(`base.${selected.name}`) : null;
+  if (!opened && (!context?.confirmed || !selected)) return main.append(h('p', {}, 'Open a form from the ', h('a', { href: '#map', textContent: 'map' }), ' first.'),
     h('p', {}, 'Saved analytics can be published without a form on ', h('a', { href: '#analytics', textContent: 'Analytics and publish' }), '.'));
-  const key = `form.${selected.audience}.${selected.name}`;
+  const key = opened ? selected.name : `form.${selected.audience}.${selected.name}`;
   const status = h('p', { role: 'status' }), out = h('div');
   const go = h('button', { className: 'primary', textContent: get(key) ? 'Draft again (replaces edits)' : 'Draft this form' });
 
@@ -84,7 +87,7 @@ onScreen('form', main => {
 
   function draw(spec) {
     shown = spec;
-    const save = () => { set(key, spec); openForm(key, compile(spec), selected.name); preview(); showSuggested(spec); };
+    const save = () => { set(key, spec); openForm(key, compile(spec), opened ? spec.title : selected.name); preview(); showSuggested(spec); };
     const field = (label, target, name, props = {}) => {
       const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
       input.onchange = () => { target[name] = input.value; save(); if (name === 'code' || name === 'system') draw(spec); };
@@ -106,6 +109,8 @@ onScreen('form', main => {
       set('codes', results); draw(spec);
     });
     const item = (g, x) => {
+      const remove = button('Remove', () => g.items.splice(g.items.indexOf(x), 1));
+      if (x.locked) return h('fieldset', {}, h('p', { textContent: `${x.text || x.id} (${x.type}). Studio cannot edit this; it is kept unchanged.` }), remove);
       const type = h('select', {}, ...TYPES.map(t => h('option', { textContent: t })));
       type.value = x.type;
       type.onchange = () => { x.type = type.value; save(); draw(spec); };
@@ -120,25 +125,29 @@ onScreen('form', main => {
       kind.onchange = () => { applyKind(x, kind.value); save(); draw(spec); };
       const question = field('Question', x, 'text');
       question.querySelector('input').setAttribute('aria-label', 'Question');
-      return h('fieldset', {}, question, h('label', {}, 'Type', type), h('label', {}, 'Kind', kind),
+      return h('fieldset', {}, question, ...(x.fixed ? [h('p', { textContent: 'Coded choices, kept unchanged.' })] : [h('label', {}, 'Type', type)]), h('label', {}, 'Kind', kind),
         ...(x.type === 'decimal' || x.type === 'integer' ? [field('Unit (UCUM)', x, 'unit'), h('label', {}, 'Chart', chartSelect)] : []),
-        ...(x.type === 'choice' ? [choices] : []),
+        ...(x.type === 'choice' && !x.fixed ? [choices] : []),
         field('Code system', x, 'system'), field('Code', x, 'code'),
         ...(x.system?.trim() || x.code?.trim() ? [codeStatus(x)] : []),
-        button('Remove', () => g.items.splice(g.items.indexOf(x), 1)));
+        remove);
     };
     const suggest = h('button', { textContent: 'Suggest rules' });
     suggest.onclick = () => busy(suggest, status, async () => {
-      set(`suggested.${key}`, await askForRules(load(), context, ruleQuestions(spec)));
+      set(`suggested.${key}`, await askForRules(load(), opened ? opened.context ?? { title: spec.title } : context, ruleQuestions(spec)));
       edits.clear(); said.textContent = '';
       showSuggested(spec);
     });
     save();
-    out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
-      guide.el, h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
+    const kept = lockedActions(opened?.plan);
+    const about = opened ? [h('p', { textContent: `Opened from the Marketplace: ${opened.manifest.id}, version ${opened.manifest.version}. Download on Analytics and publish; publishing a new version is not built yet.` }),
+      ...(opened.context ? [h('p', { textContent: `Context from its linked analytics, not confirmed: ${opened.context.title} (${opened.context.codes.map(c => `${c.system} ${c.code}`).join(', ')}).` })] : []),
+      ...(kept.length ? [h('p', { textContent: `Rules Studio cannot edit, kept unchanged: ${kept.map(a => a.title || a.id).join(', ')}.` })] : [])]
+      : [h('p', { textContent: 'LLM draft. Codes and units are not verified.' }), guide.el];
+    out.replaceChildren(...about, h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
       rulesHead, onForm, suggest, suggested, said,
       itemsHead, check, field('Form title', spec, 'title'),
-      ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
+      ...spec.groups.flatMap(g => g.bare ? g.items.map(x => item(g, x)) : [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
         button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string', kind: 'other', system: codings().other }))]));
   }
   const generate = () => busy(go, status, async () => {
@@ -147,6 +156,6 @@ onScreen('form', main => {
     draw(withIds(withDefaults(spec)));
   });
   go.onclick = generate;
-  main.append(h('p', { textContent: `${selected.name} (${selected.audience.toUpperCase()})` }), go, status, out);
+  main.append(h('p', { textContent: opened ? `${get(key).title} (FHIR)` : `${selected.name} (${selected.audience.toUpperCase()})` }), ...(opened ? [] : [go]), status, out);
   get(key) ? draw(get(key)) : generate();
 });

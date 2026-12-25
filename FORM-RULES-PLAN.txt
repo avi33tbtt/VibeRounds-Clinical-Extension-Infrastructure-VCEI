@@ -76,9 +76,10 @@ TRACKER
         forms (emr/forms) with title, version, status, rule count. Add
         raw.githubusercontent.com to the CSP. Done: tests including a bad
         checksum, and one real sync.
-[ ] R6  Open a FHIR form for editing: Questionnaire -> builder, PlanDefinition
+[x] R6  Open a FHIR form for editing: Questionnaire -> builder, PlanDefinition
         -> rules, keep id, version, links and context. Done: open then export
         with no edit loses nothing (dm2-monitoring).
+        Publishing and EMR export are off for an opened form until R8.
 [ ] R7  Same for EMR forms (vcei-form/1), including showWhen, calculate,
         importance, audience and field rules. Done: round trip of both
         published EMR forms is unchanged.
@@ -136,3 +137,11 @@ LOG
   npm test 110 pass, bad checksum included. One real sync in Chromium listed 1
   FHIR and 2 EMR forms; test/market_check.py, flow_check.py and guide_check.py
   pass.
+- 2026-12-25 R6: "Open" on FHIR forms in the Marketplace screen (app/market-open.js).
+  With no edit, the downloaded files match the published ones byte for byte
+  (dm2-monitoring, checked in Chromium, test/market_open_check.py); one edit
+  changes only that field. npm test 114 pass; flow, guide and market checks pass.
+  The Marketplace copy has no links, so links are only unit tested (local
+  package), and reading a linked module or profile was not run. For R8: publish
+  and EMR export are blocked for opened forms, and Medicines cannot add to them.
+  For R14: an edit sets status draft but keeps any review name already in the file.

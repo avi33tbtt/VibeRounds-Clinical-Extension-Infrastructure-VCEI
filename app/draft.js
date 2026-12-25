@@ -3,7 +3,8 @@ import { buildPackage, connectedAnalytics } from './package-build.js';
 import { fromContext } from './export-case.js';
 import { openPullRequest, MARKETPLACE } from './github-pr.js';
 import { codesIn, blockers } from './terminology.js';
-import { getRules, getConflicts, getConnected } from './form-rules.js';
+import { packageOpened } from './market-open.js';
+import { getRules, getConflicts, getConnected, currentForm } from './form-rules.js';
 import { publishable } from './publish-analytics.js';
 import { get } from './store.js';
 
@@ -26,7 +27,11 @@ export async function previewAnalytics(scope) {
   } catch (e) { return { error: e.message }; }
 }
 
+// True while the current form is one opened from the Marketplace.
+export const isOpened = () => currentForm().startsWith('market.');
+
 export async function draftPackage() {
+  if (isOpened()) return packageOpened(get(`base.${currentForm()}`), get(currentForm()), getRules());
   if (get('context')?.confirmed && getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
   const { questionnaire, options } = openDraft();
   return buildPackage({ id: options.key, questionnaire, rules: getRules(), options, connected: getConnected() });
@@ -37,6 +42,7 @@ export const publishCodes = () => codesIn(get('context'),
   Object.keys(sessionStorage).filter(k => k.startsWith('vcei.form.')).map(k => get(k.slice(5))));
 
 export async function publishDraft({ token, repo = MARKETPLACE }, fetcher) {
+  if (isOpened()) throw new Error('Publishing a new version of an opened form is not built yet. Download it instead.');
   const analytics = publishable(get('items'));
   if (!get('questionnaire') && !analytics.length) throw new Error('Draft a form or tick at least one saved analytic.');
   const codes = publishCodes();

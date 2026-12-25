@@ -26,23 +26,32 @@ export async function readForms(fetcher = fetch, base = MARKET_BASE) {
   const checked = async (path, entry) => {
     const bytes = await get(path);
     if (bytes.length !== entry.bytes || await sha256(bytes) !== entry.sha256) throw new Error(`${path} does not match its checksum. Nothing was read; try again later.`);
+    raw.set(path, new TextDecoder().decode(bytes));
     return parse(bytes, path);
   };
+  const raw = new Map();
 
   const [market, emr] = [await manifest('fhir/manifest.json', 'vibe-market-fhir/1'), await manifest('emr/manifest.json', 'vcei-emr-manifest/1')];
   const listed = new Map(market.files.map(f => [f.path, f]));
   const forms = [];
   for (const entry of market.files.filter(f => f.role === 'form-package')) {
     const dir = entry.path.slice(0, entry.path.lastIndexOf('/') + 1);
-    const pack = await checked(entry.path, entry), content = { manifest: pack };
+    const pack = await checked(entry.path, entry), content = { manifest: pack, text: { manifest: raw.get(entry.path) } };
     // A package file is checked against the package's list and the Marketplace's.
     for (const file of pack.files ?? []) {
       const path = `${dir}${file.path}`, outer = listed.get(path);
       if (!['questionnaire', 'rules'].includes(file.role)) continue;
       if (!outer || outer.sha256 !== file.sha256) throw new Error(`${path} is listed differently in the two manifests. Nothing was read.`);
       content[file.role] = await checked(path, file);
+      content.text[file.role] = raw.get(path);
     }
     if (!content.questionnaire) throw new Error(`${entry.path} holds no questionnaire.`);
+    // The linked module or profile says which condition the form is for.
+    const links = [['module', pack.links?.cohort?.module, 'cohort/modules'], ['profile', pack.links?.case?.profile, 'case/profiles']];
+    for (const [name, key, folder] of links) {
+      const path = `fhir/${folder}/${key}.json`;
+      if (key && listed.has(path)) content.linked = { ...content.linked, [name]: await checked(path, listed.get(path)) };
+    }
     forms.push({ kind: 'fhir', id: pack.id, version: pack.version, status: pack.status, title: content.questionnaire.title || pack.id,
       rules: content.rules?.action?.length ?? 0, path: entry.path, content });
   }

@@ -6,6 +6,7 @@ import { currentForm, getRules, setRules, openForm } from './form-rules.js';
 import { get, h, onScreen } from './store.js';
 
 onScreen('medicines', main => {
+  if (currentForm().startsWith('market.')) return main.append(h('p', { textContent: 'The open form came from the Marketplace. Medicine items cannot be added to it yet.' }));
   const out = h('div');
   function add(codes) {
     const found = medicineContext(codes), current = get('questionnaire');

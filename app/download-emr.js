@@ -1,5 +1,6 @@
 // Download or publish the draft as an EMR form file, with the list of what was left out.
 import { toEmrForm } from './export-emr.js';
+import { isOpened } from './draft.js';
 import { fromContext } from './export-case.js';
 import { openEmrPullRequest, emrCodes } from './emr-pr.js';
 import { MARKETPLACE } from './github-pr.js';
@@ -10,6 +11,7 @@ import { getRules, getConflicts } from './form-rules.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 export function draftEmrForm() {
+  if (isOpened()) throw new Error('An opened FHIR form cannot be turned into an EMR form.');
   const context = get('context');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
   if (getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
