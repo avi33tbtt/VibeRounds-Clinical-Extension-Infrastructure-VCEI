@@ -23,7 +23,7 @@ export const droppedList = dropped => dropped.length
 
 onScreen('analytics', main => {
   const status = h('p', { role: 'status' }), out = h('div');
-  const go = h('button', { textContent: 'Build EMR form' });
+  const go = h('button', { className: 'primary', textContent: 'Build EMR form' });
   go.onclick = () => {
     out.replaceChildren(); status.textContent = '';
     try {
@@ -37,7 +37,7 @@ onScreen('analytics', main => {
 
   // The token stays in this input only. It is never stored.
   const token = h('input', { id: 'emr-token', type: 'password', autocomplete: 'off' });
-  const open = h('button', { textContent: 'Publish EMR form' });
+  const open = h('button', { className: 'primary', textContent: 'Publish EMR form' });
   const said = h('p', { role: 'status' }), result = h('div');
   open.onclick = () => busy(open, said, async () => {
     result.replaceChildren();

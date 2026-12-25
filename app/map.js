@@ -12,7 +12,7 @@ onScreen('map', main => {
   const context = get('context');
   if (!context?.confirmed) return main.append(h('p', {}, 'Confirm a ', h('a', { href: '#context', textContent: 'context' }), ' first.'));
   const status = h('p', { role: 'status' }), out = h('div');
-  const go = h('button', { textContent: 'Draft map' });
+  const go = h('button', { className: 'primary', textContent: 'Draft map' });
   const draw = map => out.replaceChildren(...sections.flatMap(([id, title]) => [h('h3', { textContent: title }),
     h('ul', {}, ...map[id].map(e => {
       if (!id.endsWith('Forms')) {

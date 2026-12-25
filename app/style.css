@@ -1,24 +1,71 @@
-:root { color-scheme: light dark; --bg: light-dark(#fbfcfc, #101a1c); --ink: light-dark(#132a2e, #e3eeee);
-  --line: light-dark(#cddbdc, #2b4246); --accent: light-dark(#0b6772, #6fc7cf); --warn: light-dark(#8a4b00, #f0b45c); }
+/* Vibe Rounds design system, as in the Clinical Analytics app: one calm, neutral workbench with a single accent,
+   one radius scale and one primary button. Dark colours are those of its sign-in page. */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url(vendor/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url(vendor/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url(vendor/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+
+:root { color-scheme: light dark;
+  --ink: light-dark(#18232b, #e6efe9); --ink-2: light-dark(#3b4a54, #c4d3ca); --muted: light-dark(#66747d, #9db0a6);
+  --canvas: light-dark(#f5f6f7, #101815); --surface: light-dark(#fff, #18231e); --tint: light-dark(#f8f9fa, #1e2b25);
+  --line: light-dark(#e1e6e9, #2c3d35); --line-strong: light-dark(#c9d1d6, #3d5248);
+  --accent: light-dark(#0d6b50, #5cc7a0); --accent-hover: light-dark(#0a553f, #7ad6b4); --on-accent: light-dark(#fff, #0c1a14);
+  --accent-l: light-dark(#e7f3ee, #1b3329); --warn: light-dark(#7a4a00, #f0c36c); --warn-l: light-dark(#fdf3e1, #33290f);
+  --r-sm: 6px; --r-md: 8px; --r-lg: 10px;
+  --gutter: max(28px, calc((100% - 1176px) / 2 + 28px)); }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif;
-  display: grid; grid-template: "head head" auto "nav main" 1fr / 14rem 1fr; min-height: 100vh; }
-header { grid-area: head; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; padding: .75rem 1.25rem; border-bottom: 2px solid var(--accent); }
-h1 { font-size: 1.15rem; margin: 0; } header p { margin: 0; color: var(--warn); font-size: .875rem; }
-nav { grid-area: nav; border-right: 1px solid var(--line); padding: .75rem 0; }
-nav a { display: block; padding: .4rem 1.25rem; color: inherit; text-decoration: none; border-left: 4px solid transparent; }
-nav a[aria-current] { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
-main { grid-area: main; padding: 1.5rem; max-width: 40rem; min-width: 0; }
-label { display: block; margin: 1rem 0 .25rem; }
-textarea, select, input:not([type=checkbox]) { width: 100%; font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
-button { font: inherit; margin: 1rem .5rem 0 0; padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: transparent; color: var(--accent); cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 40rem) { body { grid-template: "head" auto "nav" auto "main" 1fr / 100%; }
-  nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 0; }
-  nav a { white-space: nowrap; border-left: 0; padding: .6rem .8rem; } nav a[aria-current] { text-decoration: underline; } }
-fieldset { border: 1px solid var(--line); border-radius: 4px; margin: 1rem 0 0; }
-iframe { width: 100%; height: 26rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+body { margin: 0; background: var(--canvas); color: var(--ink); -webkit-font-smoothing: antialiased;
+  font: 14px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 56px; padding: 8px var(--gutter);
+  background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand-mark { width: 30px; height: 30px; flex: none; }
+h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+header p { margin: 0 0 0 auto; padding: 3px 10px; font-size: 12.5px; color: var(--warn); background: var(--warn-l); border-radius: 20px; }
+
+nav { position: sticky; top: 0; z-index: 30; display: flex; gap: 2px; overflow-x: auto; padding: 0 var(--gutter);
+  background: var(--surface); border-bottom: 1px solid var(--line); }
+nav a { padding: 12px 10px; white-space: nowrap; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+main { max-width: 1176px; min-width: 0; margin: 0 auto; padding: 32px 28px 56px; }
+main > * { max-width: 760px; }
+main > .scroll, main > figure, main > div { max-width: none; }
+h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
+h2 + p { margin: 0 0 20px; color: var(--muted); }
+h3 { margin: 24px 0 8px; font-size: 16px; line-height: 1.3; }
+h4 { margin: 18px 0 6px; font-size: 14px; }
+p, li { max-width: 78ch; color: var(--ink-2); }
+small { color: var(--muted); font-size: 12.5px; }
+
+label { display: block; margin: 14px 0 4px; font-weight: 500; font-size: 13px; color: var(--ink-2); }
+textarea, select, input:not([type=checkbox], [type=radio]) { width: 100%; max-width: 760px; font: inherit; font-weight: 400; font-size: 13.5px;
+  padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); }
+label > :is(input:not([type=checkbox], [type=radio]), select, textarea) { display: block; margin-top: 4px; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+button { margin: 12px 8px 0 0; padding: 7px 14px; font: 500 13.5px/1.4 "IBM Plex Sans", system-ui, sans-serif;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--tint); border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+fieldset, ol > li, ul > li:has(button) { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+fieldset { margin: 16px 0 0; padding: 12px 20px 18px; }
+legend { font-weight: 600; padding: 0 6px; }
+ol:has(button), ul:has(button) { padding: 0; list-style-position: inside; }
+ol > li:has(button), ul > li:has(button) { margin: 0 0 12px; padding: 14px 18px; }
+ol > li:not(:has(button)) { border: 0; background: none; }
+iframe { width: 100%; height: 26rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; font-size: .875rem; }
-th, td { border: 1px solid var(--line); padding: .25rem .5rem; text-align: left; vertical-align: top; }
-figure { margin: 1rem 0; } figure svg { width: 100%; max-width: 30rem; height: auto; }
+table { border-collapse: collapse; font-size: 13px; background: var(--surface); border: 1px solid var(--line); }
+th { background: var(--tint); color: var(--muted); font-size: 12px; font-weight: 600; }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+figure { margin: 16px 0; } figure svg { width: 100%; max-width: 30rem; height: auto; }
+
+@media (max-width: 760px) {
+  header { padding: 8px 14px; } header p { margin-left: 0; border-radius: var(--r-sm); }
+  nav { padding: 0 6px; } main { padding: 20px 14px 40px; }
+}

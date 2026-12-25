@@ -11,7 +11,7 @@ onScreen('form', main => {
   if (!context?.confirmed || !selected) return main.append(h('p', {}, 'Open a form from the ', h('a', { href: '#map', textContent: 'map' }), ' first.'));
   const key = `form.${selected.audience}.${selected.name}`;
   const status = h('p', { role: 'status' }), out = h('div');
-  const go = h('button', { textContent: get(key) ? 'Draft again (replaces edits)' : 'Draft this form' });
+  const go = h('button', { className: 'primary', textContent: get(key) ? 'Draft again (replaces edits)' : 'Draft this form' });
 
   const frame = h('iframe', { src: 'preview.html', title: 'Form preview' });
   const charts = h('div');

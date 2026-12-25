@@ -11,7 +11,7 @@ onScreen('combine', main => {
   const forms = [...drafted.map(f => [f.title, f]), ...Object.entries(EXAMPLES)];
   const boxes = forms.map(([name]) => h('input', { type: 'checkbox', value: name }));
   const status = h('p', { role: 'status' }), out = h('div');
-  const go = h('button', { textContent: 'Merge selected forms' });
+  const go = h('button', { className: 'primary', textContent: 'Merge selected forms' });
   // Demo forms bring demo targets. Rules already written in this tab are compared with them.
   function targets(names) {
     const demo = new Set(Object.values(EXAMPLE_RULES).flat().map(r => JSON.stringify([r.code, r.op, r.value, r.unit])));
@@ -20,7 +20,7 @@ onScreen('combine', main => {
     const found = mergeRules(sets), choices = {}, said = h('p', { role: 'status' });
     if (!found.conflicts.length) { set('rules', resolve(found, {})); set('conflicts', 0); return []; }
     set('conflicts', found.conflicts.length); // nothing is packaged until the person chooses
-    const save = h('button', { textContent: 'Use chosen targets' });
+    const save = h('button', { className: 'primary', textContent: 'Use chosen targets' });
     save.onclick = () => {
       try { set('rules', resolve(found, choices)); set('conflicts', 0); said.textContent = 'Targets saved.'; }
       catch (e) { said.textContent = e.message; }

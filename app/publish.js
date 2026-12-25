@@ -25,7 +25,7 @@ onScreen('analytics', main => {
   // The token stays in this input only. It is never stored.
   const repo = h('input', { id: 'repo', value: MARKETPLACE });
   const token = h('input', { id: 'token', type: 'password', autocomplete: 'off' });
-  const open = h('button', { textContent: 'Publish draft' });
+  const open = h('button', { className: 'primary', textContent: 'Publish draft' });
   const said = h('p', { role: 'status' }), link = h('p');
   open.onclick = () => busy(open, said, async () => {
     link.replaceChildren();

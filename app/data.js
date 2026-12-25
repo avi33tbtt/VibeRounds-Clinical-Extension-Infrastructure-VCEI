@@ -32,7 +32,7 @@ function prefillPreview() {
 function llmSummary() {
   const include = new Set(), status = h('p', { role: 'status' }), notes = h('ul');
   const preview = h('textarea', { rows: 8, readOnly: true });
-  const agree = h('input', { type: 'checkbox' }), send = h('button', { textContent: 'Send summary', disabled: true });
+  const agree = h('input', { type: 'checkbox' }), send = h('button', { className: 'primary', textContent: 'Send summary', disabled: true });
   const update = () => { preview.value = promptFor(summarise(data.resources, include)); agree.checked = false; send.disabled = true; };
   agree.onchange = () => { send.disabled = !agree.checked; };
   send.onclick = () => busy(send, status, async () => {
@@ -64,7 +64,7 @@ function summary() {
 onScreen('data', main => {
   const input = h('input', { id: 'files', type: 'file', multiple: true, accept: '.json,.ndjson,.jsonl,.csv' });
   const status = h('p', { role: 'status' }), out = h('div');
-  const load = h('button', { textContent: 'Load files' }), clear = h('button', { textContent: 'Clear data' });
+  const load = h('button', { className: 'primary', textContent: 'Load files' }), clear = h('button', { textContent: 'Clear data' });
   const draw = () => out.replaceChildren(h('p', { textContent: `${data.resources.length} records in memory.` }),
     h('ul', {}, ...data.report.map(f => h('li', { textContent: f.ok
       ? `${f.name}: ${f.count} loaded${f.skipped ? `, ${f.skipped} skipped (${f.problems.join(' ')})` : ''}`

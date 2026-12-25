@@ -25,7 +25,7 @@ document.addEventListener('screen', ({ detail: { id, main } }) => {
     <label for="key">OpenRouter API key</label><input id="key" type="password" autocomplete="off">
     <label for="model">Model name, as listed on OpenRouter</label><input id="model" autocomplete="off" spellcheck="false">
     <label><input id="remember" type="checkbox"> Remember on this device (not for shared computers)</label>
-    <button id="save">Save settings</button><button id="test">Test connection</button><button id="clear">Clear</button>
+    <button id="save" class="primary">Save settings</button><button id="test">Test connection</button><button id="clear">Clear</button>
     <p id="status" role="status"></p>`);
   const el = n => main.querySelector(`#${n}`), say = t => { el('status').textContent = t; };
   const values = () => ({ key: el('key').value.trim(), model: el('model').value.trim() });

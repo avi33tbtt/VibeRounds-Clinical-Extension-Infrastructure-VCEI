@@ -25,7 +25,7 @@ onScreen('patient', main => {
   main.append(...patientPicker(id => {
     const { bundle, dropped } = deidentify(data.resources, id);
     const preview = h('textarea', { rows: 12, readOnly: true, value: promptFor(bundle) });
-    const agree = h('input', { type: 'checkbox' }), send = h('button', { textContent: 'Send to the model', disabled: true });
+    const agree = h('input', { type: 'checkbox' }), send = h('button', { className: 'primary', textContent: 'Send to the model', disabled: true });
     const status = h('p', { role: 'status' }), out = h('div');
     agree.onchange = () => { send.disabled = !agree.checked; };
     send.onclick = () => busy(send, status, async () => {

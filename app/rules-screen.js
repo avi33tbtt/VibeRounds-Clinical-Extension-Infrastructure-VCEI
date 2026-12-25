@@ -15,7 +15,7 @@ onScreen('rules', main => {
   };
   const demo = h('button', { textContent: 'Add DM2 demo rules' });
   demo.onclick = () => { const rules = getRules(); save([...rules, ...DM2_RULES.filter(d => !rules.some(r => r.id === d.id))]); };
-  const add = h('button', { textContent: 'Add rule' });
+  const add = h('button', { className: 'primary', textContent: 'Add rule' });
   add.onclick = () => save([...getRules(), { id: `rule-${Date.now()}`, title: 'New rule', code: { system: codings().lab, code: codings().lab === SYSTEMS.LOINC ? '4548-4' : '0' }, unit: '%', op: '>', value: 0, level: 'info', message: 'Describe the alert.' }]);
 
   function draw() {

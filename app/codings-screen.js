@@ -5,7 +5,7 @@ import { h } from './store.js';
 document.addEventListener('screen', ({ detail: { id, main } }) => {
   if (id !== 'settings') return;
   const status = h('p', { role: 'status' }), box = h('div');
-  const save = h('button', { textContent: 'Save code systems' }), reset = h('button', { textContent: 'Restore defaults' });
+  const save = h('button', { className: 'primary', textContent: 'Save code systems' }), reset = h('button', { textContent: 'Restore defaults' });
   let inputs;
   const draw = () => {
     const now = codings();

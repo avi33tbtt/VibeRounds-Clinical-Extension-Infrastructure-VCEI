@@ -15,7 +15,7 @@ onScreen('context', main => {
   const card = get('context');
   const disease = h('input', { id: 'disease', value: card?.query ?? '', placeholder: 'For example: type 2 diabetes' });
   const status = h('p', { role: 'status' }), out = h('div');
-  const go = h('button', { textContent: 'Draft context card' });
+  const go = h('button', { className: 'primary', textContent: 'Draft context card' });
   go.onclick = () => busy(go, status, async () => {
     const query = disease.value.trim();
     if (!query) throw new Error('Enter a disease first.');
@@ -26,7 +26,7 @@ onScreen('context', main => {
   });
   function edit(c) {
     const area = (id, label, value) => [h('label', { htmlFor: id, textContent: label }), h('textarea', { id, rows: 5, value })];
-    const save = h('button', { textContent: 'Confirm context' });
+    const save = h('button', { className: 'primary', textContent: 'Confirm context' });
     out.replaceChildren(
       h('p', { textContent: 'LLM draft. Codes are not verified.' }),
       h('label', { htmlFor: 'title', textContent: 'Title' }), h('input', { id: 'title', value: c.title }),

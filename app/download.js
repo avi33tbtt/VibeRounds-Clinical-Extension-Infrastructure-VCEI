@@ -14,7 +14,7 @@ export async function draftPackage() {
 
 onScreen('analytics', main => {
   const status = h('p', { role: 'status' }), out = h('div');
-  const go = h('button', { textContent: 'Build download' });
+  const go = h('button', { className: 'primary', textContent: 'Build download' });
   go.onclick = async () => {
     out.replaceChildren(); status.textContent = '';
     try {
