@@ -72,7 +72,7 @@ TRACKER
         parts, include or not. Done: tests; clicked in Chromium.
 [x] R12 Publish analytics drafts from the same place, with or without a form.
         Done: fake-GitHub tests for both.
-[ ] R5  "Marketplace" screen: Sync button lists FHIR forms (fhir/forms) and EMR
+[x] R5  "Marketplace" screen: Sync button lists FHIR forms (fhir/forms) and EMR
         forms (emr/forms) with title, version, status, rule count. Add
         raw.githubusercontent.com to the CSP. Done: tests including a bad
         checksum, and one real sync.
@@ -132,3 +132,7 @@ LOG
   analytics with the form, or alone when there is no form. npm test 107 pass
   (fake GitHub, both cases); flow_check.py and guide_check.py pass in Chromium.
   No real pull request was opened.
+- 2026-12-25 R5: Marketplace screen (app/market-read.js, app/market-screen.js).
+  npm test 110 pass, bad checksum included. One real sync in Chromium listed 1
+  FHIR and 2 EMR forms; test/market_check.py, flow_check.py and guide_check.py
+  pass.
