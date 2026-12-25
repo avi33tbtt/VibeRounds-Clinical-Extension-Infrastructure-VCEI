@@ -12,6 +12,17 @@ GOALS
 1. A drafted form gets rules: suggest, review, pick, apply.
 2. Charts are on unless turned off.
 3. List the Marketplace forms, open one, edit it, publish it as a new version.
+4. One easy guided path for all of it, for forms and analytics.
+
+WORKFLOW (every step shows done / next / blocked, with a button to it)
+New:     draft form -> add rules -> case analytics -> cohort analytics
+         -> verify codes -> publish draft (pull request) -> owner merges
+Review:  sync -> open -> read form, rules, analytics -> mark reviewed
+         (name, date, source for each rule) -> publish -> merge
+Change:  sync -> open -> edit -> publish new version as draft -> merge
+Analytics alone follow the same three paths, with or without a form.
+Rules and analytics can be skipped. Nothing is visible in the Marketplace
+until its pull request is merged; say so, and show the pull request link.
 
 WHAT THE CODE DOES TODAY (read, not clicked in a browser)
 - Form drafting asks the model for questions only. Rules are added by hand on
@@ -34,6 +45,11 @@ DECISIONS (defaults; owner may change)
   manifest sha256 and length (Marketplace CONTRACT.md).
 - Editing never overwrites a version: same id, higher version, pull request.
 - What Studio cannot edit is kept unchanged, or publishing stops and names it.
+- "Reviewed" holds for one version; any edit goes back to draft. The name is
+  typed by the user and not verified, so show it as a claim.
+- FHIR forms already allow status reviewed + review.by/date. EMR forms have no
+  field for it: use emr/reviews.json beside links.json (owner to confirm).
+- Analytics must be "draft" in Marketplace CI today: R13 changes that.
 
 TRACKER
 [ ] R1  Charts on by default for numeric questions (builder, compile, preview).
@@ -48,6 +64,14 @@ TRACKER
 [ ] R4  Review list: each suggestion with tick box, editable value, level and
         message, then "Apply selected". No duplicates; applied rules show on
         the form and on the Rules screen. Done: clicked in Chromium.
+[ ] R10 Guided steps bar on the Form screen (the New path above): state of each
+        step, "Next" button, skip allowed. Publish from the same place.
+        Done: clicked in Chromium from draft to publish (fake GitHub).
+[ ] R11 From that bar, "Create case analytics" and "Create cohort analytics"
+        connected to the form: preview, what is left out and why, edit title and
+        parts, include or not. Done: tests; clicked in Chromium.
+[ ] R12 Publish analytics drafts from the same place, with or without a form.
+        Done: fake-GitHub tests for both.
 [ ] R5  "Marketplace" screen: Sync button lists FHIR forms (fhir/forms) and EMR
         forms (emr/forms) with title, version, status, rule count. Add
         raw.githubusercontent.com to the CSP. Done: tests including a bad
@@ -61,8 +85,16 @@ TRACKER
 [ ] R8  Publish the edited form as a new version (both kinds), carrying links
         forward in manifest, catalog.json and emr/links.json. Done: fake-GitHub
         tests; Marketplace CI scripts pass on the output.
-[ ] R9  End to end in Chromium: draft, suggest, apply, publish, sync, open,
-        edit, republish. A real pull request only with the owner's yes.
+[ ] R13 Marketplace repo: allow reviewed forms and analytics with review.by and
+        review.date; add emr/reviews.json; update CONTRACT.md. Check that Case
+        and Cohort apps still load them. Done: CI scripts and tests pass.
+[ ] R14 Review screen for forms: read questions, rules and linked analytics, add
+        rule sources, "Mark reviewed", publish. Done: fake-GitHub tests.
+[ ] R15 Analytics from the Marketplace: sync, open, edit (title, intent, what it
+        runs), review, publish. Form-linked pathway and module are edited via
+        their form. Done: tests; round trip with no edit changes nothing.
+[ ] R9  Last: end to end in Chromium, all three paths. A real pull request only
+        with the owner's yes.
 
 NOTES FOR LATER TASKS
 - Marketplace EMR form vcei-hypertension-bp 0.1.0 has no rules: good R7/R9 case.
@@ -73,3 +105,5 @@ NOTES FOR LATER TASKS
 LOG
 - 2026-12-25 R0: plan written after reading VCEI and Marketplace code.
   npm test: 90 pass, 0 fail. Marketplace pull request #7 is merged.
+- 2026-12-25 R0: added the owner's workflow (R10-R15). IDs are not in order:
+  work top to bottom.
