@@ -2,7 +2,7 @@
 import { toPlanDefinition } from './rules.js';
 import { dryRun } from './dryrun.js';
 import { evaluate } from './vendor/fhirpath.js';
-import { getRules } from './rules-screen.js';
+import { getRules } from './form-rules.js';
 import { data, table } from './data.js';
 import { h, onScreen } from './store.js';
 

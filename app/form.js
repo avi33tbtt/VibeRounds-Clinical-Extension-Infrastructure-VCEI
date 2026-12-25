@@ -4,6 +4,7 @@ import { KINDS, codings, codingPrompt, applyKind, withDefaults } from './codings
 import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
+import { openForm } from './form-rules.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
@@ -22,7 +23,7 @@ onScreen('form', main => {
   frame.onload = preview;
 
   function draw(spec) {
-    const save = () => { set(key, spec); set('questionnaire', compile(spec)); set('formName', selected.name); preview(); };
+    const save = () => { set(key, spec); openForm(key, compile(spec), selected.name); preview(); };
     const field = (label, target, name, props = {}) => {
       const input = h(props.rows ? 'textarea' : 'input', { ...props, value: target[name] ?? '' });
       input.onchange = () => { target[name] = input.value; save(); if (name === 'code' || name === 'system') draw(spec); };

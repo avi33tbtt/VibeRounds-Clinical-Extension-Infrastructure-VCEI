@@ -54,7 +54,7 @@ DECISIONS (defaults; owner may change)
 TRACKER
 [x] R1  Charts on by default for numeric questions (builder, compile, preview).
         Done: tests show default = trend, "none" respected.
-[ ] R2  Keep rules with their form. Switching forms, Combine, Medicines, Test,
+[x] R2  Keep rules with their form. Switching forms, Combine, Medicines, Test,
         package and EMR export use that form's rules. Done: test with two forms,
         no leak.
 [ ] R3  "Suggest rules" on the Form screen: model drafts rules from the form's
@@ -110,3 +110,7 @@ LOG
 - 2026-12-25 R1: charts on for number questions unless set to "none". npm test
   91 pass; flow_check.py steps 1-4 pass in Chromium (stubbed model).
 - 2026-12-25: owner said ok to emr/reviews.json (R13).
+- 2026-12-25 R2: rules and unresolved conflicts are stored per form
+  (app/form-rules.js). npm test 93 pass; two-form check, Combine and Medicines
+  clicked in Chromium; flow_check.py 6 steps pass. test/app_check.py fails
+  before and after this change (it expects 10 screens): not fixed here.

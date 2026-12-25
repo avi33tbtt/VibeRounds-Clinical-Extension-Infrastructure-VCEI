@@ -6,15 +6,16 @@ import { MARKETPLACE } from './github-pr.js';
 import { blockers, verify, keyOf } from './terminology.js';
 import { jsonText } from './export-cohort.js';
 import { publishable } from './publish-analytics.js';
+import { getRules, getConflicts } from './form-rules.js';
 import { get, set, h, busy, onScreen } from './store.js';
 
 export function draftEmrForm() {
   const context = get('context');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
-  if (get('conflicts')) throw new Error('Choose between the conflicting targets on the Combine screen first.');
+  if (getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
   const { key, snomed, icd10 } = fromContext(context, get('formName') ?? get('questionnaire')?.title);
   const contexts = context.codes?.length ? context.codes : [snomed && { system: 'http://snomed.info/sct', code: snomed }, icd10 && { system: 'http://hl7.org/fhir/sid/icd-10', code: icd10 }].filter(Boolean);
-  return toEmrForm({ questionnaire: get('questionnaire'), id: key, contexts, audience: get('selected')?.audience, rules: get('rules') ?? [] });
+  return toEmrForm({ questionnaire: get('questionnaire'), id: key, contexts, audience: get('selected')?.audience, rules: getRules() });
 }
 
 export const droppedList = dropped => dropped.length

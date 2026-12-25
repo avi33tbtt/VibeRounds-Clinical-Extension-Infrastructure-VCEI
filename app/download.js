@@ -2,14 +2,15 @@
 import { buildPackage } from './package-build.js';
 import { fromContext } from './export-case.js';
 import { zip } from './zip.js';
+import { getRules, getConflicts } from './form-rules.js';
 import { get, h, onScreen } from './store.js';
 
 export async function draftPackage() {
   const context = get('context'), questionnaire = get('questionnaire');
   if (!context?.confirmed) throw new Error('Confirm a context first.');
-  if (get('conflicts')) throw new Error('Choose between the conflicting targets on the Combine screen first.');
+  if (getConflicts()) throw new Error('Choose between the conflicting targets on the Combine screen first.');
   const options = fromContext(context, get('formName') ?? questionnaire?.title);
-  return buildPackage({ id: options.key, questionnaire, rules: get('rules') ?? [], options, connected: get('connected') ?? {} });
+  return buildPackage({ id: options.key, questionnaire, rules: getRules(), options, connected: get('connected') ?? {} });
 }
 
 onScreen('analytics', main => {

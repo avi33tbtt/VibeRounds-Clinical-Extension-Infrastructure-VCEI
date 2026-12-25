@@ -1,6 +1,7 @@
 import { askJson } from './llm.js';
 import { codings } from './codings.js';
 import { load } from './settings.js';
+import { dropDraftedForms } from './form-rules.js';
 import { get, set, drop, h, busy, onScreen } from './store.js';
 
 const list = { type: 'array', items: { type: 'string' } };
@@ -20,7 +21,7 @@ onScreen('context', main => {
     const query = disease.value.trim();
     if (!query) throw new Error('Enter a disease first.');
     const data = await askJson(load(), `Context card for the disease "${query}": standard title, codes in ${codings().other} (also ICD-10), synonyms, and assumptions to confirm (age group, care setting, country, units).`, CARD);
-    drop('map'); drop('form');
+    drop('map'); dropDraftedForms();
     set('context', { ...data, query, confirmed: false });
     edit(get('context'));
   });
@@ -35,7 +36,7 @@ onScreen('context', main => {
       ...area('assumptions', 'Assumptions, one per line', c.assumptions.join('\n')), save);
     save.onclick = () => {
       const v = id => out.querySelector(`#${id}`).value;
-      drop('map'); drop('form');
+      drop('map'); dropDraftedForms();
       set('context', { query: c.query, confirmed: true, title: v('title').trim(), synonyms: lines(v('synonyms')), assumptions: lines(v('assumptions')),
         codes: lines(v('codes')).map(l => { const [system, code, ...d] = l.split('|').map(s => s.trim()); return { system, code: code ?? '', display: d.join(' | ') }; }) });
       status.textContent = 'Context confirmed. Open Map next.';

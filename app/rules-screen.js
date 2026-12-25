@@ -2,14 +2,13 @@
 import { LEVELS, OPERATORS, evidenceLabel, toPlanDefinition } from './rules.js';
 import { DM2_RULES } from './dm2-rules.js';
 import { codings, SYSTEMS } from './codings.js';
-import { get, set, h, onScreen } from './store.js';
-
-export const getRules = () => get('rules') ?? [];
+import { getRules, setRules, currentForm } from './form-rules.js';
+import { get, h, onScreen } from './store.js';
 
 onScreen('rules', main => {
   const out = h('div'), status = h('p', { role: 'status' });
   const save = rules => {
-    try { toPlanDefinition(rules, { id: 'draft', title: 'Draft rules' }); set('rules', rules); status.textContent = ''; }
+    try { toPlanDefinition(rules, { id: 'draft', title: 'Draft rules' }); setRules(rules); status.textContent = ''; }
     catch (e) { status.textContent = `Not saved: ${e.message}`; }
     draw();
   };
@@ -55,6 +54,7 @@ onScreen('rules', main => {
         remove);
     }));
   }
-  main.append(h('p', { textContent: 'Only critical alerts should interrupt. Demo thresholds are not clinical advice.' }), demo, add, status, out);
+  const owner = currentForm() ? `Rules for the form: ${get('formName')}.` : 'No form is open. These rules are not part of any form.';
+  main.append(h('p', { textContent: owner }), h('p', { textContent: 'Only critical alerts should interrupt. Demo thresholds are not clinical advice.' }), demo, add, status, out);
   draw();
 });

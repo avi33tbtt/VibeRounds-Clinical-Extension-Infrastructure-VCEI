@@ -2,7 +2,8 @@
 import { MEDICINES, medicineContext, activeMedicines } from './medicines.js';
 import { mergeForms } from './merge.js';
 import { data, patientPicker } from './data.js';
-import { get, set, h, onScreen } from './store.js';
+import { currentForm, getRules, setRules, openForm } from './form-rules.js';
+import { get, h, onScreen } from './store.js';
 
 onScreen('medicines', main => {
   const out = h('div');
@@ -12,11 +13,12 @@ onScreen('medicines', main => {
     if (!found.forms.length) return out.replaceChildren(...notes, h('p', { textContent: 'Nothing to add.' }));
     const forms = [...(current ? [current] : []), ...found.forms];
     const { questionnaire } = mergeForms(forms, current?.title ?? found.forms[0].title);
-    set('questionnaire', questionnaire);
-    const rules = get('rules') ?? [];
-    set('rules', [...rules, ...found.rules.filter(n => !rules.some(r => r.id === n.id))]);
+    // Items join the open form. With no form open they start one, which does not take the loose rules.
+    openForm(currentForm() || `medicine.${questionnaire.title}`, questionnaire, get('formName') ?? questionnaire.title);
+    const rules = getRules();
+    setRules([...rules, ...found.rules.filter(n => !rules.some(r => r.id === n.id))]);
     out.replaceChildren(...notes, h('ul', {}, ...questionnaire.item.flatMap(g => g.item ?? [g]).map(i => h('li', { textContent: i.text }))),
-      h('p', { textContent: 'Draft, not reviewed. Rules were added to the Rules screen.' }),
+      h('p', { textContent: 'Draft, not reviewed. Rules were added to this form.' }),
       ...found.sources.map(s => h('p', {}, h('a', { href: s.url, textContent: s.source, target: '_blank', rel: 'noopener noreferrer' }))));
   }
   const pick = Object.entries(MEDICINES).map(([code, m]) => {
