@@ -4,9 +4,9 @@ import { KINDS, codings, codingPrompt, applyKind, withDefaults } from './codings
 import { trends } from './trends.js';
 import { FORM, TYPES, withIds, compile } from './questionnaire.js';
 import { verify, keyOf } from './terminology.js';
-import { openForm } from './form-rules.js';
-import { ruleQuestions, askForRules, checkSuggestions } from './suggest-rules.js';
-import { DRAFT_LABEL } from './rules.js';
+import { openForm, getRules, setRules } from './form-rules.js';
+import { ruleQuestions, askForRules, checkSuggestions, applyRules, isApplied } from './suggest-rules.js';
+import { DRAFT_LABEL, LEVELS, evidenceLabel } from './rules.js';
 import { get, set, drop, h, busy, onScreen } from './store.js';
 
 onScreen('form', main => {
@@ -25,14 +25,55 @@ onScreen('form', main => {
   frame.onload = preview;
 
   // The model's answer is kept as it came and checked against the form each time it is shown.
-  const suggested = h('div');
+  // Ticks and edits are kept while this screen is open. Nothing is ticked to begin with.
+  const suggested = h('div'), onForm = h('div'), said = h('p', { role: 'status' }), edits = new Map();
+  const showRules = () => {
+    const rules = getRules(key);
+    onForm.replaceChildren(h('h4', { textContent: 'Rules on this form' }), rules.length
+      ? h('ul', {}, ...rules.map(r => h('li', { textContent: `${r.title}: ${r.code.code} ${r.op} ${r.value} ${r.unit} (${r.level}). ${r.message} ${evidenceLabel(r)}.` })))
+      : h('p', { textContent: 'None.' }), h('p', {}, h('a', { href: '#rules', textContent: 'Edit on the Rules screen' })));
+  };
   const showSuggested = spec => {
+    showRules();
     const raw = get(`suggested.${key}`);
     if (!raw) return suggested.replaceChildren();
     const { rules, dropped } = checkSuggestions(raw, ruleQuestions(spec));
+    const rows = rules.map(r => {
+      const edit = edits.get(r.id) ?? edits.set(r.id, { ticked: false, value: String(r.value), level: r.level, message: r.message }).get(r.id);
+      const asEdited = () => ({ ...r, value: edit.value.trim() === '' ? NaN : Number(edit.value), level: edit.level, message: edit.message });
+      const tick = h('input', { type: 'checkbox' });
+      const state = () => {
+        const applied = isApplied(getRules(key), asEdited());
+        tick.disabled = applied; tick.checked = !applied && edit.ticked;
+        use.lastChild.textContent = applied ? ' Already on the form' : ' Use this rule';
+      };
+      const use = h('label', {}, tick, ' Use this rule');
+      tick.onchange = () => { edit.ticked = tick.checked; };
+      const value = h('input', { value: edit.value, inputMode: 'decimal' });
+      const level = h('select', {}, ...LEVELS.map(textContent => h('option', { textContent })));
+      level.value = edit.level;
+      const message = h('input', { value: edit.message });
+      for (const [el, name] of [[value, 'value'], [level, 'level'], [message, 'message']]) el.oninput = () => { edit[name] = el.value; state(); };
+      state();
+      return { edit, tick, asEdited, el: h('fieldset', {}, h('legend', { textContent: r.title }),
+        h('p', { textContent: `${r.code.code} ${r.op} value, in ${r.unit}. ${DRAFT_LABEL}.` }), use,
+        h('label', {}, 'Value', value), h('label', {}, 'Level', level), h('label', {}, 'Message', message)) };
+    });
+    const apply = h('button', { className: 'primary', textContent: 'Apply selected' });
+    apply.onclick = () => {
+      const picked = rows.filter(x => x.tick.checked);
+      if (!picked.length) { said.textContent = 'Tick at least one rule.'; return; }
+      try {
+        const before = getRules(key), after = applyRules(before, picked.map(x => x.asEdited()));
+        setRules(after, key);
+        picked.forEach(x => { x.edit.ticked = false; });
+        said.textContent = `Rules added: ${after.length - before.length}. They stay drafts until each has a source and a reviewer.`;
+        showSuggested(spec);
+      } catch (e) { said.textContent = `Nothing applied. ${e.message}`; }
+    };
     suggested.replaceChildren(
-      h('p', { textContent: rules.length ? 'Suggestions only. They are not rules of this form yet.' : 'No usable suggestion.' }),
-      h('ul', {}, ...rules.map(r => h('li', { textContent: `${r.title}: ${r.code.code} ${r.op} ${r.value} ${r.unit} (${r.level}). ${r.message} ${DRAFT_LABEL}.` }))),
+      h('p', { textContent: rules.length ? 'Tick the rules to use. Ticking is not a clinical review.' : 'No usable suggestion.' }),
+      ...rows.map(x => x.el), ...(rows.length ? [apply] : []),
       ...(dropped.length ? [h('p', { textContent: 'Dropped:' }), h('ul', {}, ...dropped.map(textContent => h('li', { textContent })))] : []));
   };
 
@@ -83,19 +124,20 @@ onScreen('form', main => {
     const suggest = h('button', { textContent: 'Suggest rules' });
     suggest.onclick = () => busy(suggest, status, async () => {
       set(`suggested.${key}`, await askForRules(load(), context, ruleQuestions(spec)));
+      edits.clear(); said.textContent = '';
       showSuggested(spec);
     });
     save();
     out.replaceChildren(h('p', { textContent: 'LLM draft. Codes and units are not verified.' }),
       h('h3', { textContent: 'Preview' }), frame, h('h3', { textContent: 'Trend charts' }), charts,
-      h('h3', { textContent: 'Rules' }), suggest, suggested,
+      h('h3', { textContent: 'Rules' }), onForm, suggest, suggested, said,
       h('h3', { textContent: 'Items' }), check, field('Form title', spec, 'title'),
       ...spec.groups.flatMap(g => [field('Group title', g, 'title'), ...g.items.map(x => item(g, x)),
         button('Add question', () => g.items.push({ id: `q${++spec.next}`, text: 'New question', type: 'string', kind: 'other', system: codings().other }))]));
   }
   const generate = () => busy(go, status, async () => {
     const spec = await askJson(load(), `Form "${selected.name}" (${selected.audience === 'emr' ? 'for clinicians in an EMR' : 'for the patient at home'}). Purpose: ${selected.reason}. Context: ${JSON.stringify(context)}. At most 20 items. Units in UCUM. ${codingPrompt()} Codes only where confident.`, FORM);
-    drop(`suggested.${key}`); // they belonged to the replaced draft
+    drop(`suggested.${key}`); edits.clear(); said.textContent = ''; // they belonged to the replaced draft
     draw(withIds(withDefaults(spec)));
   });
   go.onclick = generate;

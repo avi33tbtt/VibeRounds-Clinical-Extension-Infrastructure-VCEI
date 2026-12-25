@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ruleQuestions, askForRules, checkSuggestions } from '../app/suggest-rules.js';
+import { ruleQuestions, askForRules, checkSuggestions, applyRules, isApplied } from '../app/suggest-rules.js';
 
 const lab = { text: 'HbA1c', type: 'decimal', unit: '%', system: 'http://loinc.org', code: '4548-4' };
 const spec = { groups: [{ items: [lab, { ...lab, text: 'No unit', unit: '' }, { ...lab, text: 'No code', code: ' ' }, { ...lab, text: 'Words', type: 'string' }] }] };
@@ -30,4 +30,22 @@ test('rules that do not fit the form or do not compile are dropped and named', a
 test('the model cannot set a source or a reviewer', () => {
   const [rule] = checkSuggestions([{ ...good, evidence: { source: 'made up', reviewedBy: 'Dr X' }, reviewedBy: 'Dr X' }], ruleQuestions(spec)).rules;
   assert.doesNotMatch(JSON.stringify(rule), /made up|Dr X/);
+});
+
+test('applying adds ticked rules as edited, without duplicates', () => {
+  const [rule] = checkSuggestions([good], ruleQuestions(spec)).rules;
+  const once = applyRules([], [rule, { ...rule, message: 'Other words' }]);
+  assert.equal(once.length, 1);
+  assert.deepEqual(applyRules(once, [rule]), once);
+  assert.ok(isApplied(once, rule));
+  const edited = applyRules(once, [{ ...rule, value: 10, level: 'critical' }]);
+  assert.equal(edited.length, 2);
+  assert.equal(new Set(edited.map(r => r.id)).size, 2);
+  assert.match(edited[1].id, /10-critical$/);
+});
+
+test('one bad edit stops the whole apply', () => {
+  const [rule] = checkSuggestions([good], ruleQuestions(spec)).rules;
+  assert.throws(() => applyRules([], [rule, { ...rule, value: NaN }]), /needs a number/);
+  assert.throws(() => applyRules([], [{ ...rule, message: ' ' }]), /needs a message/);
 });

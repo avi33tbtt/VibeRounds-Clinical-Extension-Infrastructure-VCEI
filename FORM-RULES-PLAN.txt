@@ -61,7 +61,7 @@ TRACKER
         numeric coded questions. Drop any rule whose code or unit is not on the
         form, or that fails toPlanDefinition; say what was dropped.
         Done: tests with a stubbed model.
-[ ] R4  Review list: each suggestion with tick box, editable value, level and
+[x] R4  Review list: each suggestion with tick box, editable value, level and
         message, then "Apply selected". No duplicates; applied rules show on
         the form and on the Rules screen. Done: clicked in Chromium.
 [ ] R10 Guided steps bar on the Form screen (the New path above): state of each
@@ -117,3 +117,6 @@ LOG
 - 2026-12-25 R3: "Suggest rules" on the Form screen (app/suggest-rules.js).
   Suggestions are only listed; applying them is R4. npm test 96 pass; stubbed
   model in Chromium and flow_check.py pass. Not tried with a real model.
+- 2026-12-25 R4: review list with ticks, edits and "Apply selected". npm test
+  98 pass; clicked in Chromium (stubbed model): apply, bad value, edits kept,
+  Rules screen, 360px width. flow_check.py passes.
