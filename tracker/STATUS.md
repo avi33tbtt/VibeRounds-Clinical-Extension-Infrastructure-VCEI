@@ -1,7 +1,7 @@
 # Status
 
 **Current phase:** none (all phases done)  
-**Next task:** R1 in [FORM-RULES-PLAN.txt](../FORM-RULES-PLAN.txt)  
+**Next task:** R2 in [FORM-RULES-PLAN.txt](../FORM-RULES-PLAN.txt)  
 **Blocked:** none
 
 | Phase | Title | Done |

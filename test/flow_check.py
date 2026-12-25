@@ -44,7 +44,11 @@ def run(steps):
                 f.locator('text=Body weight today').wait_for()
                 g.locator('button:text("Remove")').last.click(); f.locator('text=Smoker').wait_for(state='detached')
                 g.click('text=Add question'); f.locator('text=New question').wait_for()
-                g.screenshot(path='/tmp/form.png', full_page=True)
+                sel = g.locator('fieldset label:has-text("Chart") select').first
+                assert sel.input_value() == 'trend'
+                g.wait_for_selector('figcaption:has-text("Body weight today")')
+                sel.select_option('none'); g.wait_for_selector('text=No question is set to show a trend')
+                assert sel.input_value() == 'none'
             if steps >= 5:
                 ok = lambda r: r.fulfill(json={'parameter': [{'name': 'result', 'valueBoolean': '0-0' not in r.request.url}]}, headers={'access-control-allow-origin': '*'})
                 g.route('https://tx.fhir.org/**', ok)

@@ -52,7 +52,7 @@ DECISIONS (defaults; owner may change)
 - Analytics must be "draft" in Marketplace CI today: R13 changes that.
 
 TRACKER
-[ ] R1  Charts on by default for numeric questions (builder, compile, preview).
+[x] R1  Charts on by default for numeric questions (builder, compile, preview).
         Done: tests show default = trend, "none" respected.
 [ ] R2  Keep rules with their form. Switching forms, Combine, Medicines, Test,
         package and EMR export use that form's rules. Done: test with two forms,
@@ -107,3 +107,6 @@ LOG
   npm test: 90 pass, 0 fail. Marketplace pull request #7 is merged.
 - 2026-12-25 R0: added the owner's workflow (R10-R15). IDs are not in order:
   work top to bottom.
+- 2026-12-25 R1: charts on for number questions unless set to "none". npm test
+  91 pass; flow_check.py steps 1-4 pass in Chromium (stubbed model).
+- 2026-12-25: owner said ok to emr/reviews.json (R13).

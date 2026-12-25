@@ -51,7 +51,7 @@ onScreen('form', main => {
       const choices = field('Options, one per line', options, 'options', { rows: 3 });
       choices.addEventListener('change', () => { x.options = options.options.split('\n'); save(); });
       const chartSelect = h('select', {}, h('option', { value: 'none', textContent: 'none' }), h('option', { value: 'trend', textContent: 'trend' }));
-      chartSelect.value = x.chart ?? 'none';
+      chartSelect.value = x.chart ?? 'trend';
       chartSelect.onchange = () => { x.chart = chartSelect.value; save(); };
       const kind = h('select', {}, ...Object.entries(KINDS).map(([value, textContent]) => h('option', { value, textContent })));
       kind.value = x.kind ?? 'other';

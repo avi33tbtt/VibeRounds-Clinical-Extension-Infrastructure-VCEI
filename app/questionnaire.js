@@ -25,7 +25,8 @@ function item(x) {
     const unit = x.unit?.trim();
     if (unit) extension.push({ url: 'http://hl7.org/fhir/StructureDefinition/questionnaire-unit', valueCoding: { system: 'http://unitsofmeasure.org', code: unit, display: unit } });
     if (out.code) extension.push({ url: `${SDC}sdc-questionnaire-observationExtract`, valueBoolean: true });
-    if (x.chart === 'trend') extension.push({ url: CHART_URL, valueCode: 'trend' });
+    // a chart is on unless the author turned it off
+    if (x.chart !== 'none') extension.push({ url: CHART_URL, valueCode: 'trend' });
     if (extension.length) out.extension = extension;
   }
   return out;
